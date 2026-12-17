@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Yamal Trade — Live Market Demo</title>
-<meta name="claude:search" content="Yamal Trade — демо-платформа для бинарных опционов на русском языке. Живой график со свечами, барами, линией, Heikin Ashi, индикаторами SMA, EMA и Bollinger, сделки вверх или вниз с виртуальным демо-счётом. Тёмный интерфейс в стиле Binarium.">
+<title>Yamal Trade — Учебный симулятор</title>
+<meta name="claude:search" content="Yamal Trade — учебный симулятор рынка с виртуальными средствами, графиками и аккаунтами пользователей.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -314,18 +314,18 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
 
 <header>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f5a524"/><path d="M6 22l7-8 5 5 8-11" fill="none" stroke="#1b1300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Yamal <small>Trade</small></div>
-  <span class="demo">PAPER TRADING · ВИРТУАЛЬНЫЕ СДЕЛКИ</span>
+  <span class="demo">УЧЕБНЫЙ СИМУЛЯТОР · ВИРТУАЛЬНЫЕ СРЕДСТВА</span>
   <span id="feed" class="feed wait">Подключение рынка…</span>
   <nav class="primary-nav" aria-label="Главная навигация">
-    <button class="nav-link" data-page="roulette">✦ Рулетка</button>
+    
     <button class="nav-link active" data-page="trade">↗ Трейд</button>
     <button class="nav-link" data-page="account">♙ Аккаунт</button>
   </nav>
   <div class="sp"></div>
-  <div class="bal"><span>Демо-баланс</span><b id="bal">₽900 000</b><small class="currency-note">RUB · демо</small></div>
+  <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽900 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
-  <button class="btn g" id="adminOpen">⚙</button>
-  <button class="btn g" id="reset">Сброс</button>
+  
+  
 </header>
 <div class="holiday-banner"><span>❄</span> ЗИМНИЙ СЕЗОН <span class="spark">✦</span> Пусть новый год принесёт новые достижения! <span>🎄</span></div>
 <div class="main page-view active" id="tradeView">
@@ -345,28 +345,19 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
       <div class="list" id="ls"></div>
     </div>
   </section>
-  <aside class="card panel">
-    <div>
-      <div class="lbl">Сумма сделки · ₽</div>
-      <div class="amt"><button id="m" aria-label="Меньше">−</button><input id="am" type="number" inputmode="numeric" value="100" min="1"><button id="pl" aria-label="Больше">+</button></div>
-      <div class="chips"><button data-a="50">₽50</button><button data-a="100">₽100</button><button data-a="500">₽500</button><button data-a="max">Всё</button></div>
-    </div>
-    <div>
-      <div class="lbl">Время экспирации</div>
-      <div class="dur" id="du"><button data-s="15">15с</button><button data-s="30">30с</button><button data-s="60">1м</button><button data-s="300">5м</button></div>
-    </div>
-    <div class="profit"><span class="mu">Ваша прибыль</span><b id="pf"></b><span class="mu" id="pc"></span><br><span class="mu" id="ex"></span></div>
-    <div class="go">
-      <button class="u" id="bu"><span>Вверх</span><span>▲</span></button>
-      <button class="d" id="bd"><span>Вниз</span><span>▼</span></button>
-    </div>
-    <p class="note">Котировки: Binance Spot · отображение в ₽ по учебному коэффициенту 90 ₽ за 1 USDT. Баланс и сделки виртуальные; реальные деньги и вывод недоступны.</p>
+  <aside class="card panel" style="display:flex;flex-direction:column;gap:14px;padding:18px">
+    <h3>Учебный терминал</h3>
+    <p class="mu">Здесь отображаются рыночные котировки для обучения. Ставки на направление и колесо удачи отключены.</p>
+    <div class="account-card"><small>Режим</small><strong>Виртуальный портфель</strong></div>
+    <p class="note">Следующий этап — добавить покупку и продажу виртуальных активов с серверной проверкой баланса. Реальные деньги, депозиты и вывод средств не поддерживаются.</p>
+    <button class="account-action" id="openAccountFromPanel">Войти / регистрация</button>
+    <div style="display:none" aria-hidden="true"><div class="chips"><button data-a="100">100</button></div><input id="am" value="100"><button id="m"></button><button id="pl"></button><div id="du"><button data-s="30"></button></div><button id="bu"></button><button id="bd"></button><b id="pf"></b><span id="pc"></span><span id="ex"></span></div>
   </aside>
 </div>
 <div id="snowfall" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 
-<div class="page-view" id="rouletteView" role="region" aria-labelledby="wheelTitle">
+<div class="page-view" id="rouletteView" style="display:none" aria-hidden="true">
  <section class="account-modal" style="max-width:520px">
   <div class="modal-head"><div><h2 id="wheelTitle">Колесо удачи</h2><small class="mu">Призы начисляются только на виртуальный демо-баланс</small></div><button class="modal-close" id="wheelClose">Закрыть ✕</button></div>
   <div class="modal-content wheel-content" style="text-align:center">
@@ -400,6 +391,7 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
  </section>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 (function(){
@@ -632,10 +624,10 @@ document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');
 $('am').oninput=info;
 $('m').onclick=()=>{$('am').value=Math.max(1,amt()-50);info()};
 $('pl').onclick=()=>{$('am').value=amt()+50;info()};
-$('bu').onclick=()=>trade(1);$('bd').onclick=()=>trade(-1);
+// Legacy directional-trade controls are removed from the interface.
 // Пополнение через обычную кнопку отключено; виртуальные начисления доступны только в демо-админке и колесе.
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Звук':'🔇 Без звука';$('sound').setAttribute('aria-pressed',String(soundOn));if(soundOn)beep('tap')};
-$('reset').onclick=()=>{st.open=[];st.hist=[];save();info();lists();draw();toast('История и открытые сделки сброшены. Баланс сохранён.','#8a98b8')};
+if($('reset'))$('reset').onclick=()=>toast('Сброс локального баланса отключён.','#8a98b8');
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));lists()};
 window.addEventListener('resize',draw);
 renderAssets();sync();info();lists();draw();
@@ -643,7 +635,7 @@ renderAssets();sync();info();lists();draw();
 
 /* Главные разделы приложения: рулетка, терминал и кабинет. */
 function showPage(name){
- const pages={roulette:$('rouletteView'),trade:$('tradeView'),account:$('accountModal')};
+ const pages={trade:$('tradeView'),account:$('accountModal')};
  Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));
  document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='trade'){requestAnimationFrame(()=>{draw();info()})}
@@ -651,7 +643,7 @@ function showPage(name){
  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 document.querySelector('.primary-nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
-$('wheelClose').onclick=()=>showPage('trade');
+if($('wheelClose'))$('wheelClose').onclick=()=>showPage('trade');
 $('profileClose').onclick=()=>showPage('trade');
 /* Бесплатное колесо с виртуальными наградами: без ставки и без покупок. */
 let wheelBusy=false,wheelRotation=0;
@@ -666,99 +658,53 @@ $('wheelSpin').addEventListener('click',()=>{
  setTimeout(()=>{st.bal=Math.round((st.bal+prize.v)*100)/100;save();info();result.textContent=`Вам начислено ${money(prize.v)} виртуальных средств`;result.style.color='#f0d69b';btn.disabled=false;btn.textContent='КРУТИТЬ ЕЩЁ РАЗ';wheelBusy=false;beep('win');toast('Награда начислена на демо-баланс','#2bc275')},4100);
 });
 
-/* Локальный профиль: это демонстрационный режим, не серверная авторизация. */
-const PROFILE_KEY='yt_profile_v1', BOARD_KEY='yt_demo_board_v1';
-let profile=null, accountPane='profile';
-try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
-const profileName=()=>profile?.name||'Гость';
-function saveProfile(){if(profile)localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));else localStorage.removeItem(PROFILE_KEY);if($('profileLabel'))$('profileLabel').textContent=profileName()}
-function tradeCount(){return (st.hist||[]).length+(st.open||[]).length}
-function winsCount(){return (st.hist||[]).filter(x=>x.r>0).length}
-function netResult(){return (st.hist||[]).reduce((n,x)=>n+x.r,0)}
-function earned(){const n=tradeCount(),w=winsCount(),p=netResult();return [
- {icon:'🚀',name:'Первый шаг',desc:'Открой первую демо-сделку',ok:n>=1},
- {icon:'📊',name:'Практика',desc:'Соверши 10 демо-сделок',ok:n>=10},
- {icon:'🏆',name:'Серия успеха',desc:'Получи 5 прибыльных сделок',ok:w>=5},
- {icon:'💰',name:'Плюсовой результат',desc:'Добейся положительного итога',ok:p>0},
- {icon:'🧭',name:'Исследователь',desc:'Попробуй 3 разных актива',ok:new Set((st.hist||[]).map(x=>x.n)).size>=3}
-]}
-function missions(){const n=tradeCount(),w=winsCount();return [
- {name:'Начало пути',desc:'Открой 1 демо-сделку',progress:Math.min(n,1),goal:1},
- {name:'Дисциплина',desc:'Проведи 5 демо-сделок',progress:Math.min(n,5),goal:5},
- {name:'Аналитик',desc:'Получи 3 прибыльных закрытия',progress:Math.min(w,3),goal:3}
-]}
+/* Supabase auth: only public URL + publishable key belong in this client file. */
+const SUPABASE_URL='https://nmovlbcbfraxgszxvlwc.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4lYKb45q8-aUG8SvaFpR2w_IT2cnYdM';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null, accountPane='profile', serverWallet=10000;
+const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
+function saveProfile(){if($('profileLabel'))$('profileLabel').textContent=profileName()}
+function tradeCount(){return 0} function winsCount(){return 0} function netResult(){return 0}
+function earned(){return []} function missions(){return []}
+async function loadServerWallet(){
+ if(!currentUser)return;
+ const {data,error}=await supabaseClient.from('wallets').select('balance').eq('user_id',currentUser.id).single();
+ if(error){toast('Не удалось загрузить баланс: '+error.message,'#ee4a52');return}
+ serverWallet=Number(data.balance);st.bal=serverWallet;info();
+}
 function renderAccount(){
  const pane=$('accountPane');$('accountTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===accountPane));
- if(accountPane==='profile'){
-  if(!profile){pane.innerHTML=`<div class="account-form"><h3>Создать локальный профиль</h3><p class="mu">Имя сохраняется только в этом браузере. Это не регистрация на сервере и не защищённый аккаунт.</p><input id="profileNameInput" maxlength="20" placeholder="Твой никнейм"><button class="account-action" id="createProfile">Создать профиль</button><div class="promo-card"><h3>🎁 Промокод</h3><p>Активируй бонус TEST на виртуальный баланс.</p><div class="promo-line"><input id="promoInput" maxlength="24" placeholder="ВВЕДИ ПРОМОКОД"><button id="promoApply">Активировать</button></div><div class="promo-foot" id="promoStatus">TEST · +₽50 000 000 виртуально</div></div></div>`;return}
-  pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Пользователь</small><strong>👤 ${escapeHtml(profile.name)}</strong><p class="mu">Демо-профиль · локально</p></div><div class="account-card"><small>Демо-баланс</small><strong>${money(st.bal)}</strong></div><div class="account-card"><small>Всего сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Прибыльных закрытий</small><strong>${winsCount()}</strong></div></div><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px"><button class="account-secondary" id="renameProfile">Изменить ник</button><button class="account-secondary" id="logoutProfile">Выйти из профиля</button></div><div class="promo-card"><h3>🎁 Промокод</h3><p>Введи код и получи виртуальный бонус на демо-баланс.</p><div class="promo-line"><input id="promoInput" maxlength="24" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off"><button id="promoApply">Активировать</button></div><div class="promo-foot" id="promoStatus">Доступные акции отображаются здесь.</div></div><p class="mu" style="margin-top:14px;font-size:12px">Котировки и сделки в этом проекте предназначены для обучения. Баланс виртуальный.</p>`;
-  if($('promoStatus')&&localStorage.getItem('yt_promo_TEST_v1')==='1')$('promoStatus').textContent='TEST уже активирован в этом браузере.';
- }else if(accountPane==='achievements'){
-  pane.innerHTML='<h3>Твои достижения</h3>'+earned().map(a=>`<div class="achievement-row"><span style="font-size:25px">${a.icon}</span><div><b>${a.name}</b><small>${a.desc}</small></div><span class="status-pill">${a.ok?'ПОЛУЧЕНО':'В ПРОЦЕССЕ'}</span></div>`).join('');
- }else if(accountPane==='missions'){
-  pane.innerHTML='<h3>Задания</h3>'+missions().map(m=>`<div class="mission-row"><div style="flex:1"><b>${m.name}</b><small>${m.desc}</small><div class="progress-track"><span style="width:${m.progress/m.goal*100}%"></span></div></div><b>${m.progress}/${m.goal}</b></div>`).join('')+'<p class="mu" style="margin-top:12px;font-size:12px">Задания не требуют внесения денег. Прогресс считается по демо-сделкам.</p>';
- }else{
-  let board=[];try{board=JSON.parse(localStorage.getItem(BOARD_KEY)||'[]')}catch(e){}
-  if(profile){board=board.filter(x=>x.name!==profile.name);board.push({name:profile.name,score:netResult(),trades:tradeCount()});localStorage.setItem(BOARD_KEY,JSON.stringify(board.slice(-30)))}
-  board.sort((a,b)=>b.score-a.score);
-  pane.innerHTML='<h3>Локальный рейтинг</h3><p class="mu" style="margin:5px 0 12px;font-size:12px">Рейтинг виден только в этом браузере. Для общего рейтинга всем пользователям понадобится сервер.</p>'+(board.length?board.map((x,i)=>`<div class="rank-row"><span class="rank-num">${i+1}</span><div style="flex:1"><b>${escapeHtml(x.name)}</b><span class="muted">${x.trades} сделок</span></div><b class="${x.score>=0?'up':'dn'}">${x.score>=0?'+':''}${money(x.score)}</b></div>`).join(''):'<p class="mu">Пока нет участников. Создай профиль и начни тренироваться.</p>');
+ if(accountPane!=='profile'){
+  pane.innerHTML='<h3>'+({achievements:'Достижения',missions:'Задания',leaderboard:'Рейтинг'}[accountPane]||'Раздел')+'</h3><p class="mu" style="margin-top:10px">Этот раздел будет подключён после настройки серверного портфеля.</p>';return;
  }
+ if(!currentUser){pane.innerHTML=`<div class="account-form"><h3>Аккаунт Yamal Trade</h3><p class="mu">Зарегистрируйся или войди, чтобы использовать свой виртуальный учебный баланс на разных устройствах.</p><input id="authEmail" type="email" autocomplete="email" placeholder="Электронная почта"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Пароль (минимум 6 символов)"><button class="account-action" id="authSignUp">Создать аккаунт</button><button class="account-secondary" id="authSignIn">Войти</button><p class="mu" id="authMessage" aria-live="polite"></p></div>`;return}
+ pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml(currentUser.email||'Пользователь')}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div></div><p class="mu" style="margin-top:14px">Баланс загружается из Supabase. Он предназначен только для учебного симулятора.</p><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти</button>`;
 }
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('accountPane').addEventListener('click',async e=>{
+ const email=$('authEmail')?.value?.trim(),password=$('authPassword')?.value;
+ const msg=$('authMessage');
+ if(e.target.id==='authSignUp'||e.target.id==='authSignIn'){
+  if(!email||!password){if(msg)msg.textContent='Введи электронную почту и пароль.';return}
+  const result=e.target.id==='authSignUp'?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error){if(msg)msg.textContent=result.error.message;return}
+  if(e.target.id==='authSignUp'&&!result.data.session){if(msg)msg.textContent='Проверь почту и подтверди регистрацию, затем войди.';return}
+  currentUser=result.data.user;await loadServerWallet();renderAccount();return;
+ }
+ if(e.target.id==='authSignOut'){await supabaseClient.auth.signOut();currentUser=null;serverWallet=10000;st.bal=serverWallet;info();renderAccount()}
+});
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ if(currentUser)loadServerWallet();else{serverWallet=10000;st.bal=serverWallet;info()}
+ if($('accountModal')?.classList.contains('active'))renderAccount();
+});
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
 $('accountTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(!b)return;accountPane=b.dataset.pane;renderAccount()};
-$('accountPane').addEventListener('click',e=>{
- if(e.target.id==='createProfile'){const n=$('profileNameInput').value.trim();if(n.length<2){toast('Ник должен содержать минимум 2 символа','#ee4a52');return}profile={name:n};saveProfile();renderAccount();toast('Локальный профиль создан','#2bc275')}
- if(e.target.id==='renameProfile'){const n=prompt('Новый никнейм',profile?.name||'');if(n&&n.trim().length>=2){profile.name=n.trim().slice(0,20);saveProfile();renderAccount()}}
- if(e.target.id==='logoutProfile'){profile=null;saveProfile();renderAccount()}
- if(e.target.id==='promoApply'){const code=($('promoInput')?.value||'').trim().toUpperCase();const used=localStorage.getItem('yt_promo_TEST_v1')==='1';if(code!=='TEST'){toast('Такого промокода нет','#ee4a52');return}if(used){toast('Этот промокод уже активирован','#ee4a52');$('promoStatus').textContent='TEST уже использован в этом браузере.';return}st.bal+=50000000;save();localStorage.setItem('yt_promo_TEST_v1','1');info();renderAccount();beep('success');toast('Промокод TEST: +₽50 000 000 виртуально','#2bc275')}
-});
+$('openAccountFromPanel').onclick=()=>showPage('account');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('accountModal').classList.contains('active'))showPage('trade')});
 saveProfile();
 
-/* Демо-админка. В статическом HTML пароль нельзя считать секретом:
-   для настоящей публикации нужна серверная авторизация и база данных. */
-const ADMIN_PASSWORD='xxx3454';
-let adminUnlocked=false;
-const adminPane=$('adminPane');
-function adminLogin(){
- const entered=$('adminPassword')?.value||'';
- if(entered!==ADMIN_PASSWORD){toast('Неверный пароль','#ee4a52');return}
- adminUnlocked=true;$('adminSubtitle').textContent='Демо-режим · локальные данные этого браузера';renderAdmin();
-}
-function renderAdmin(){
- if(!adminUnlocked){adminPane.innerHTML=`<div class="account-form"><p class="mu">Введите пароль администратора.</p><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Пароль"><button class="account-action" id="adminLogin">Войти</button><p class="admin-muted">Демо-админка: пароль хранится в коде страницы. Не используй её для реальных денег или персональных данных.</p></div>`;return}
- const a=cur(), candles=(a.realCandles||[]).slice(-6), first=candles[0], latest=candles[candles.length-1];
- const move=first&&latest?((latest.c-first.o)/first.o*100):0;
- let board=[];try{board=JSON.parse(localStorage.getItem(BOARD_KEY)||'[]')}catch(e){}
- const localUsers=[...(profile?[{name:profile.name,score:netResult(),trades:tradeCount(),current:true}]:[]),...board.filter(x=>!profile||x.name!==profile.name).map(x=>({...x,current:false}))];
- adminPane.innerHTML=`
-  <div class="admin-grid">
-   <div class="admin-box"><h3>💵 Начислить виртуальные средства</h3><div class="admin-muted">Начисление действует только на демо-баланс этого браузера.</div><input id="adminAmount" type="number" min="1" max="10000000000" value="100000" placeholder="Сумма, ₽"><button id="adminCredit">Начислить</button></div>
-   <div class="admin-box"><h3>📈 Состояние рынка</h3><strong style="font-size:20px">${escapeHtml(assetName(a))}</strong><p style="margin-top:7px">Цена: <b>${a.lastPrice?rubPrice(a.lastPrice):'Загрузка…'}</b></p><p>Движение последних свечей: <b class="${move>=0?'up':'dn'}">${move>=0?'+':''}${move.toFixed(3)}%</b></p><p class="admin-muted" style="margin-top:7px">Это только изменение за недавний отрезок, не прогноз будущей цены. Данные поступают от рыночного источника.</p></div>
-   <div class="admin-box"><h3>👥 Профили, видимые этому браузеру</h3><p><b>${localUsers.length}</b> локальных записей</p><p class="admin-muted">Статический сайт не может показать всех посетителей. Здесь отображаются только текущий локальный профиль и записи локального рейтинга.</p></div>
-   <div class="admin-box"><h3>🧾 Статистика текущей сессии</h3><p>Пользователь: <b>${escapeHtml(profileName())}</b></p><p>Баланс: <b>${money(st.bal)}</b></p><p>Открытые сделки: <b>${st.open.length}</b></p><p>Записей в истории: <b>${st.hist.length}</b></p></div>
-  </div>
-  <div class="admin-box" style="margin-top:12px"><h3>Список локальных профилей</h3>${localUsers.length?`<div style="overflow:auto"><table class="admin-table"><thead><tr><th>Ник</th><th>Сделок</th><th>Итог</th><th>Тип</th></tr></thead><tbody>${localUsers.map(u=>`<tr><td>${escapeHtml(u.name||'Без имени')}</td><td>${Number(u.trades)||0}</td><td>${money(Number(u.score)||0)}</td><td>${u.current?'Текущий':'Локальный рейтинг'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="admin-muted">Пока нет локальных профилей.</p>'}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="account-secondary" id="adminRefresh">Обновить данные</button><button class="account-secondary" id="adminLogout">Заблокировать панель</button></div>
-  <p class="admin-muted" style="margin-top:12px">Важно: пароль и права доступа в HTML/JavaScript видны любому, кто откроет исходный код. Для настоящей админ-панели нужны сервер, защищённая авторизация, роли и база данных.</p>`;
-}
-$('adminOpen').onclick=()=>{$('adminModal').classList.add('show');adminUnlocked=false;$('adminSubtitle').textContent='Вход администратора';renderAdmin()};
-$('adminClose').onclick=()=>{$('adminModal').classList.remove('show');adminUnlocked=false};
-$('adminModal').addEventListener('click',e=>{if(e.target===$('adminModal')){$('adminModal').classList.remove('show');adminUnlocked=false}});
-$('adminPane').addEventListener('click',e=>{
- if(e.target.id==='adminLogin')adminLogin();
- if(e.target.id==='adminCredit'){
-  if(!adminUnlocked)return;
-  const amount=Number($('adminAmount')?.value);
-  if(!Number.isFinite(amount)||amount<1||amount>10000000000){toast('Укажи сумму от ₽1 до ₽10 000 000 000','#ee4a52');return}
-  st.bal+=Math.floor(amount);save();info();renderAdmin();beep('success');toast('Начислено '+money(Math.floor(amount))+' виртуальных средств','#2bc275');
- }
- if(e.target.id==='adminRefresh')renderAdmin();
- if(e.target.id==='adminLogout'){adminUnlocked=false;$('adminSubtitle').textContent='Вход администратора';renderAdmin()}
-});
-$('adminPane').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='adminPassword')adminLogin()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('adminModal').classList.remove('show');adminUnlocked=false}});
+/* Старую небезопасную локальную админ-панель отключили. */
 
 A.forEach((a,i)=>loadMarket(i));
 setInterval(tick,250);
