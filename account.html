@@ -772,8 +772,8 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4lYKb45q8-aUG8SvaFpR2w_IT2cnYdM';
 let supabaseClient=null,accountPane='profile',serverWallet=10000,authBusy=false;
 try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(err){console.error('Supabase init failed',err)}
 const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
-let cloudSaveTimer=null, isAdmin=false, playerDataReady=false;
-const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsergej@gmail.com';
+let cloudSaveTimer=null, isAdmin=false, playerDataReady=false, currentRole='user';
+const isDev=()=>currentRole==='dev';
 function saveProfile(){
  const authCta=$('openAccountFromPanel');if(authCta)authCta.textContent=currentUser?'Открыть аккаунт':'Войти / создать аккаунт';
  const el=$('profileLabel');
@@ -796,7 +796,7 @@ function queueCloudSave(){
 async function loadServerWallet(){
  if(!currentUser||!supabaseClient)return;
  playerDataReady=false;
- try{const status=await supabaseClient.rpc('get_my_player_status');if(!status.error&&status.data?.banned){const reason=status.data.reason||'Нарушение правил';await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;serverWallet=10000;st.bal=serverWallet;toast('Аккаунт заблокирован: '+reason,'#f07178');return}}catch(statusError){console.warn('Ban status check:',statusError)}
+ try{const status=await supabaseClient.rpc('get_my_player_status');if(!status.error&&status.data?.banned){const reason=status.data.reason||'Нарушение правил';await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;currentRole='user';serverWallet=10000;st.bal=serverWallet;toast('Аккаунт заблокирован: '+reason,'#f07178');return}}catch(statusError){console.warn('Ban status check:',statusError)}
  try{
   const {data,error}=await supabaseClient.from('player_data').select('data').eq('user_id',currentUser.id).maybeSingle();
   if(error)throw error;
@@ -824,10 +824,11 @@ async function loadServerWallet(){
 }
 function persistAccountWallet(){if(currentUser){serverWallet=st.bal;queueCloudSave()}}
 async function checkAdmin(){
- isAdmin=false;if(!currentUser||!supabaseClient)return;
+ isAdmin=false;currentRole='user';if(!currentUser||!supabaseClient)return;
  const {data,error}=await supabaseClient.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
- if(error){console.warn('Admin role lookup:',error);return}
- isAdmin=data?.role==='admin';
+ if(error){console.warn('Role lookup:',error);return}
+ currentRole=data?.role||'user';isAdmin=['dev','admin'].includes(currentRole);
+ saveProfile();
 }
 async function renderAdminPanel(){
  const pane=$('adminPane');if(!pane)return;
@@ -835,8 +836,8 @@ async function renderAdminPanel(){
  pane.innerHTML='<p class="mu">Загрузка списка игроков…</p>';
  const {data,error}=await supabaseClient.rpc('admin_list_players');
  if(error){pane.innerHTML='<p class="mu">Не удалось загрузить игроков: '+escapeHtml(error.message)+'. Проверь SUPABASE_FEATURES.sql.</p>';return}
- const rows=(data||[]).map(u=>`<tr><td>${escapeHtml(u.email||u.user_id)}<small style="display:block;color:var(--mu)">${escapeHtml(u.user_id)}</small></td><td>₽${Number(u.balance||0).toLocaleString('ru-RU')}</td><td>${escapeHtml(u.rank||'Новичок')}</td><td>${u.banned?'🔒 Бан':'Активен'}</td><td><div style="display:grid;gap:6px;min-width:190px"><input class="admin-value" data-id="${u.user_id}" placeholder="Сумма / префикс"><button class="btn" data-admin="add_balance" data-id="${u.user_id}">Выдать ₽</button><select class="admin-rank" data-id="${u.user_id}"><option>Новичок</option><option>Прошаренный</option><option>Миллионер</option><option>VIP</option></select><button class="btn" data-admin="set_rank" data-id="${u.user_id}">Выдать ранг</button><button class="btn" data-admin="set_prefix" data-id="${u.user_id}">Установить префикс</button><button class="btn" data-admin="${u.banned?'unban':'ban'}" data-id="${u.user_id}">${u.banned?'Разбанить':'Забанить'}</button></div></td></tr>`).join('');
- pane.innerHTML=`<div class="admin-grid"><div class="admin-box"><h3>Игроков в списке</h3><strong>${(data||[]).length}</strong></div><div class="admin-box"><h3>Права</h3><strong>DEV / ADMIN</strong><p class="mu">Действия выполняются серверными функциями Supabase</p></div></div><p class="admin-muted" style="margin:12px 0">Выдаваемый баланс — виртуальные рубли демо-режима. Для префикса введи текст до 20 символов.</p><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Игрок</th><th>Баланс</th><th>Ранг</th><th>Статус</th><th>Управление</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ const rows=(data||[]).map(u=>`<tr><td>${escapeHtml(u.email||u.user_id)}<small style="display:block;color:var(--mu)">${escapeHtml(u.user_id)}</small></td><td>₽${Number(u.balance||0).toLocaleString('ru-RU')}</td><td>${escapeHtml(u.rank||'Новичок')}<small style="display:block;color:var(--mu)">Префикс: ${escapeHtml(u.prefix||'—')}</small></td><td>${escapeHtml(String(u.role||'user').toUpperCase())}<br>${u.banned?'🔒 Бан':'Активен'}</td><td><div style="display:grid;gap:6px;min-width:190px"><input class="admin-value" data-id="${u.user_id}" placeholder="Сумма / префикс"><button class="btn" data-admin="add_balance" data-id="${u.user_id}">Выдать ₽</button><select class="admin-rank" data-id="${u.user_id}"><option>Новичок</option><option>Прошаренный</option><option>Миллионер</option><option>VIP</option></select><button class="btn" data-admin="set_rank" data-id="${u.user_id}">Выдать ранг</button><button class="btn" data-admin="set_prefix" data-id="${u.user_id}">Установить префикс</button><select class="admin-role" data-id="${u.user_id}">${(isDev()?['user','helper','admin','dev']:['user','helper']).map(r=>`<option value="${r}" ${String(u.role||'user')===r?'selected':''}>${r.toUpperCase()}</option>`).join('')}</select><button class="btn" data-admin="set_role" data-id="${u.user_id}">Выдать права</button><button class="btn" data-admin="${u.banned?'unban':'ban'}" data-id="${u.user_id}">${u.banned?'Разбанить':'Забанить'}</button></div></td></tr>`).join('');
+ pane.innerHTML=`<div class="admin-grid"><div class="admin-box"><h3>Игроков в списке</h3><strong>${(data||[]).length}</strong></div><div class="admin-box"><h3>Права</h3><strong>${currentRole.toUpperCase()}</strong><p class="mu">Иерархия: DEV → ADMIN → HELPER. ADMIN выдаёт HELPER; только DEV выдаёт ADMIN/DEV.</p></div></div><p class="admin-muted" style="margin:12px 0">Выдаваемый баланс — виртуальные рубли демо-режима. Для префикса введи текст до 20 символов.</p><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Игрок</th><th>Баланс</th><th>Ранг</th><th>Статус</th><th>Управление</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function authMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#f07178':'#a78bfa'}}
 function authErrorMessage(error){const m=String(error?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Неверная почта или пароль.';if(m.includes('already registered')||m.includes('already been registered'))return 'Этот адрес уже зарегистрирован. Попробуй войти.';if(m.includes('password'))return 'Пароль должен содержать не менее 6 символов.';if(m.includes('fetch')||m.includes('network'))return 'Нет соединения с сервером авторизации. Проверь интернет и настройки Supabase.';return error?.message||'Не удалось выполнить запрос. Попробуй ещё раз.'}
@@ -847,13 +848,13 @@ function renderAccount(){
  pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml((isDev()?'[DEV] ':'')+(currentUser.email||'Пользователь'))}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div><div class="account-card"><small>Ранг</small><strong>${escapeHtml(st.rank||'Новичок')}</strong></div><div class="account-card"><small>Префикс</small><strong>${escapeHtml(st.prefix||'—')}</strong></div></div><p class="mu" style="margin-top:14px">Профиль и учебный прогресс сохраняются в Supabase и доступны после входа с другого устройства.</p><button class="account-secondary" id="openAdminPanel" style="margin-top:14px;display:${isAdmin?'inline-flex':'none'}">⚙ Админ-панель</button><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
 }
 $('adminClose').addEventListener('click',()=>$('adminModal').classList.remove('show'));
-$('adminPane').addEventListener('click',async e=>{const b=e.target.closest('[data-admin]');if(!b)return;if(!isAdmin)return;const id=b.dataset.id,action=b.dataset.admin,input=$('adminPane').querySelector(`.admin-value[data-id="${id}"]`),rank=$('adminPane').querySelector(`.admin-rank[data-id="${id}"]`);let value=input?.value?.trim()||'';if(action==='set_rank')value=rank?.value||'Новичок';if(action==='ban'&&!confirm('Заблокировать этого игрока?'))return;b.disabled=true;const {error}=await supabaseClient.rpc('admin_manage_player',{p_user_id:id,p_action:action,p_value:value});b.disabled=false;if(error){toast('Ошибка: '+error.message,'#f07178');return}toast('Действие выполнено','#a78bfa');await renderAdminPanel();});
+$('adminPane').addEventListener('click',async e=>{const b=e.target.closest('[data-admin]');if(!b)return;if(!isAdmin)return;const id=b.dataset.id,action=b.dataset.admin,input=$('adminPane').querySelector(`.admin-value[data-id="${id}"]`),rank=$('adminPane').querySelector(`.admin-rank[data-id="${id}"]`),role=$('adminPane').querySelector(`.admin-role[data-id="${id}"]`);let value=input?.value?.trim()||'';if(action==='set_rank')value=rank?.value||'Новичок';if(action==='set_role')value=role?.value||'user';if(action==='ban'&&!confirm('Заблокировать этого игрока?'))return;if(action==='set_role'&&value==='dev'&&!confirm('Выдать высший уровень DEV?'))return;b.disabled=true;const {error}=await supabaseClient.rpc('admin_manage_player',{p_user_id:id,p_action:action,p_value:value});b.disabled=false;if(error){toast('Ошибка: '+error.message,'#f07178');return}toast(action==='set_prefix'?'Префикс сохранён':action==='set_role'?'Права обновлены':'Действие выполнено','#a78bfa');await renderAdminPanel();});
 
 $('accountPane').addEventListener('click',async e=>{
  if(e.target.closest('#openAdminPanel')){$('adminModal').classList.add('show');await renderAdminPanel();return}
 
  const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
- if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;playerDataReady=false;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
+ if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;currentRole='user';playerDataReady=false;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
  const email=$('authEmail')?.value?.trim(),password=$('authPassword')?.value;
  if(!supabaseClient){authMessage('Сервис авторизации не загрузился. Проверь подключение к CDN и настройки Supabase.',true);return}
  if(!email||!/^\S+@\S+\.\S+$/.test(email)){authMessage('Введи корректный адрес электронной почты.',true);return}
@@ -875,7 +876,7 @@ if(supabaseClient){
  supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
   if(currentUser){loadServerWallet().then(async()=>{await checkAdmin();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
-  else{serverWallet=10000;st.bal=serverWallet;info()}
+  else{isAdmin=false;currentRole='user';serverWallet=10000;st.bal=serverWallet;info()}
   saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
  });
  supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
