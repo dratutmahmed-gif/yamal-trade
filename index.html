@@ -322,9 +322,38 @@ header{background:rgba(13,9,25,.92);border-bottom-color:rgba(167,139,250,.2)}
 @media(max-width:650px){.auth-layout{grid-template-columns:1fr;gap:18px}.auth-intro h3{font-size:21px}.primary-nav{order:5;width:100%}.nav-link{flex:1;padding:9px 5px;font-size:10px}.trade-panel{padding:14px!important}.main{min-height:0}}
 @media(prefers-reduced-motion:reduce){.logo,.welcome-logo{animation:none!important}}
 
+
+/* Trade+ Purple identity + performance */
+:root{--bg:#0b0815;--p:#151027;--p2:#21183a;--ln:#39295b;--tx:#f3efff;--mu:#a99cbe;--up:#39d6a0;--dn:#ff647d;--ac:#a78bfa;color-scheme:dark}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(124,80,220,.17),transparent 42%),radial-gradient(ellipse at 90% 12%,rgba(79,43,143,.16),transparent 38%),var(--bg)}
+header{background:rgba(19,14,35,.96);border-bottom-color:rgba(167,139,250,.24);backdrop-filter:blur(16px)}
+header:before{background:linear-gradient(90deg,#6d43cf,#bda2ff,#7c4dce,#6d43cf);background-size:220% 100%}
+.logo{letter-spacing:-.04em}.logo svg rect{fill:#8158db}.logo .brand-plus,.welcome-logo span{color:#bda2ff!important}
+.logo{animation:brandHue 7s ease-in-out infinite alternate}
+@keyframes brandHue{from{filter:drop-shadow(0 0 0 rgba(167,139,250,0))}to{filter:drop-shadow(0 0 10px rgba(167,139,250,.34))}}
+.demo{background:rgba(167,139,250,.12);color:#d8c9ff;border-color:rgba(167,139,250,.24)}
+.btn:not(.g),.account-action,.welcome-enter{background:linear-gradient(115deg,#c5adff,#875be0 55%,#6d45c4);color:#fff;box-shadow:0 8px 25px rgba(125,82,213,.18)}
+.btn.g,.profile-btn,.account-secondary{border-color:rgba(167,139,250,.25)}
+.as.on{box-shadow:inset 3px 0 #bda2ff,0 0 18px rgba(167,139,250,.08)}
+.seg button.on,.modal-tabs button.active,.dur button.on{color:#cbb8ff;border-color:#a78bfa}
+.holiday-banner{background:linear-gradient(90deg,rgba(67,43,111,.5),rgba(30,21,51,.5));color:#e4d9ff;border-color:rgba(167,139,250,.15)}
+.welcome-screen{background:radial-gradient(ellipse at 50% 25%,rgba(108,67,188,.32),transparent 55%),linear-gradient(145deg,rgba(9,6,18,.99),rgba(20,13,38,.99))}
+.welcome-card{border-color:rgba(167,139,250,.3);background:linear-gradient(155deg,#211638,#100c1e)}
+.welcome-card:before{background:linear-gradient(90deg,#7146c7,#bda2ff,#7d52d5)}
+.welcome-tag{color:#c5adff}.welcome-snow{color:#cbb8ff}.welcome-divider{background:linear-gradient(90deg,transparent,rgba(167,139,250,.45),transparent)}
+.card{border-color:rgba(167,139,250,.14)}
+/* True document navigation: each section has its own URL and browser history entry. */
+.page-view{display:none!important}.main.page-view.active{display:grid!important}.page-view.active{display:block!important}
+body[data-page="trade"] #tradeView,body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,body[data-page="rating"] #accountModal,body[data-page="achievements"] #accountModal,body[data-page="missions"] #accountModal{display:block!important}
+body[data-page="trade"] #tradeView{display:grid!important}
+body[data-page="trade"] #rouletteView,body[data-page="trade"] #accountModal,body[data-page="wheel"] #tradeView,body[data-page="wheel"] #accountModal,body[data-page="account"] #tradeView,body[data-page="account"] #rouletteView,body[data-page="rating"] #tradeView,body[data-page="rating"] #rouletteView,body[data-page="achievements"] #tradeView,body[data-page="achievements"] #rouletteView,body[data-page="missions"] #tradeView,body[data-page="missions"] #rouletteView{display:none!important}
+body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,body[data-page="rating"] #accountModal,body[data-page="achievements"] #accountModal,body[data-page="missions"] #accountModal{display:block!important}
+.primary-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.nav-link{padding:9px 12px;border-radius:9px;color:var(--mu);font-weight:800;font-size:12px;text-decoration:none;white-space:nowrap}.nav-link:hover,.nav-link.active{background:rgba(167,139,250,.13);color:#d6c5ff}
+@media(max-width:650px){.primary-nav{order:5;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.nav-link{padding:9px 4px;text-align:center;font-size:10px}.main{height:auto}}
+
 </style>
 </head>
-<body>
+<body data-page="trade">
 
 <div id="welcomeScreen" class="welcome-screen">
   <div class="welcome-card">
@@ -347,10 +376,10 @@ header{background:rgba(13,9,25,.92);border-bottom-color:rgba(167,139,250,.2)}
   <span class="demo">УЧЕБНЫЙ СИМУЛЯТОР · ВИРТУАЛЬНЫЕ СРЕДСТВА</span>
   <span id="feed" class="feed wait">Подключение рынка…</span>
   <nav class="primary-nav" aria-label="Главная навигация">
-    
-    <button class="nav-link active" data-page="trade">↗ Терминал</button>
-    <button class="nav-link" data-page="wheel">✦ Колесо</button>
-    <button class="nav-link" data-page="account">♙ Аккаунт</button>
+    <a class="nav-link" data-page="trade" href="trade.html">↗ Терминал</a>
+    <a class="nav-link" data-page="wheel" href="bonus.html">✦ Бонусы</a>
+    <a class="nav-link" data-page="account" href="account.html">♙ Аккаунт</a>
+    <a class="nav-link" data-page="rating" href="rating.html">★ Рейтинг</a>
   </nav>
   <div class="sp"></div>
   <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽900 000</b><small class="currency-note">RUB · демо</small></div>
@@ -669,15 +698,11 @@ renderAssets();sync();info();lists();draw();
 
 /* Главные разделы приложения: рулетка, терминал и кабинет. */
 function showPage(name){
- const pages={trade:$('tradeView'),wheel:$('rouletteView'),account:$('accountModal')};
- Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));
- document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
- if(name==='trade'){requestAnimationFrame(()=>{draw();info()})}
- if(name==='account'){accountPane='profile';renderAccount()}
- if(name==='wheel')updateWheelState();
- window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const routes={trade:'trade.html',wheel:'bonus.html',account:'account.html',rating:'rating.html',achievements:'achievements.html',missions:'missions.html'};
+ const target=routes[name]||'trade.html';
+ if(location.pathname.split('/').pop()!==target) location.href=target;
 }
-document.querySelector('.primary-nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
+document.querySelector('.primary-nav').addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(a){e.preventDefault();showPage(a.dataset.page)}});
 if($('wheelClose'))$('wheelClose').onclick=()=>showPage('trade');
 $('profileClose').onclick=()=>showPage('trade');
 /* Бесплатное колесо: виртуальные награды, один запуск в час. */
@@ -752,23 +777,32 @@ $('accountPane').addEventListener('click',async e=>{
 if(supabaseClient){
  supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
-  if(currentUser){loadServerWallet().then(()=>{if($('accountModal')?.classList.contains('active'))renderAccount()})}
+  if(currentUser){loadServerWallet().then(()=>{if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
   else{serverWallet=10000;st.bal=serverWallet;info()}
-  saveProfile();if($('accountModal')?.classList.contains('active'))renderAccount();
+  saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
  });
- supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser)await loadServerWallet();saveProfile();if($('accountModal')?.classList.contains('active'))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
+ supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser)await loadServerWallet();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
 }
 
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
-$('accountTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(!b)return;accountPane=b.dataset.pane;renderAccount()};
+$('accountTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(!b)return;showPage(b.dataset.pane)};
 $('openAccountFromPanel').onclick=()=>showPage('account');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('accountModal').classList.contains('active'))showPage('trade')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['account','rating','achievements','missions','wheel'].includes(document.body.dataset.page))showPage('trade')});
 saveProfile();
+// Initialize route after auth and wheel modules are ready.
+(function initDocumentRoute(){
+ const page=document.body.dataset.page||'trade';
+ document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===page || (page==='bonus'&&a.dataset.page==='wheel')));
+ if(page==='rating'||page==='achievements'||page==='missions'){accountPane=page;renderAccount()}
+ if(page==='account'){accountPane='profile';renderAccount()}
+ if(page==='wheel')updateWheelState();
+ if(page==='trade')requestAnimationFrame(()=>{draw();info()});
+})();
 
 /* Старую небезопасную локальную админ-панель отключили. */
 
 A.forEach((a,i)=>loadMarket(i));
-setInterval(tick,250);
+setInterval(tick,1000);
 </script>
 </body>
 </html>
