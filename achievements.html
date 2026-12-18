@@ -351,6 +351,15 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 .primary-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.nav-link{padding:9px 12px;border-radius:9px;color:var(--mu);font-weight:800;font-size:12px;text-decoration:none;white-space:nowrap}.nav-link:hover,.nav-link.active{background:rgba(167,139,250,.13);color:#d6c5ff}
 @media(max-width:650px){.primary-nav{order:5;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.nav-link{padding:9px 4px;text-align:center;font-size:10px}.main{height:auto}}
 
+/* Trade+ chart polish */
+.chartbox{background:linear-gradient(180deg,rgba(17,27,43,.98),rgba(9,16,28,.99));border:1px solid rgba(160,180,210,.16);border-radius:16px}
+.chartbox canvas{filter:drop-shadow(0 3px 8px rgba(110,145,255,.12))}
+.ct{background:rgba(255,255,255,.018);align-items:center}
+.seg button{transition:all .18s ease}
+.seg button.on{box-shadow:0 0 0 1px rgba(180,150,255,.28),0 4px 16px rgba(130,90,230,.16)}
+.as{transition:background .16s ease,transform .16s ease}
+.as:hover{transform:translateX(2px)}
+.price-line,.chart-price{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body data-page="achievements">
@@ -382,7 +391,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
     <a class="nav-link" data-page="rating" href="rating.html">★ Рейтинг</a>
   </nav>
   <div class="sp"></div>
-  <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽900 000</b><small class="currency-note">RUB · демо</small></div>
+  <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
   
   
@@ -501,16 +510,27 @@ const A=[
 {n:'BNB/USDT',symbol:'BNBUSDT',p:0,v:5,d:2,pay:80},
 {n:'SOL/USDT',symbol:'SOLUSDT',p:0,v:2,d:2,pay:84},
 {n:'XRP/USDT',symbol:'XRPUSDT',p:0,v:.02,d:4,pay:85},
-{n:'DOGE/USDT',symbol:'DOGEUSDT',p:0,v:.005,d:5,pay:80}];
+{n:'DOGE/USDT',symbol:'DOGEUSDT',p:0,v:.005,d:5,pay:80},
+{n:'ADA/USDT',symbol:'ADAUSDT',p:0,v:.3,d:4,pay:82},
+{n:'AVAX/USDT',symbol:'AVAXUSDT',p:0,v:1,d:2,pay:83},
+{n:'LINK/USDT',symbol:'LINKUSDT',p:0,v:1,d:2,pay:82},
+{n:'DOT/USDT',symbol:'DOTUSDT',p:0,v:1,d:2,pay:81},
+{n:'TRX/USDT',symbol:'TRXUSDT',p:0,v:.1,d:4,pay:80},
+{n:'LTC/USDT',symbol:'LTCUSDT',p:0,v:1,d:2,pay:82},
+{n:'BCH/USDT',symbol:'BCHUSDT',p:0,v:1,d:2,pay:80},
+{n:'ETC/USDT',symbol:'ETCUSDT',p:0,v:1,d:2,pay:80},
+{n:'SHIB/USDT',symbol:'SHIBUSDT',p:0,v:.00001,d:7,pay:79},
+{n:'NEAR/USDT',symbol:'NEARUSDT',p:0,v:1,d:2,pay:82},
+{n:'ATOM/USDT',symbol:'ATOMUSDT',p:0,v:1,d:2,pay:81}];
 const TK=1000,$=i=>document.getElementById(i);
 const DEMO_RUB_RATE=90; // фиксированный учебный коэффициент пересчёта USDT→RUB, не биржевой курс
 A.forEach(a=>{a.t=[];a.realCandles=[];a.lastPrice=0;a.lastUpdate=0;a.loaded=false});
 let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
 let currentUser=null;
-let st={bal:900000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
+let st={bal:15000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
 try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.open=Array.isArray(r.open)?r.open:[];st.id=Number(r.id)||1;['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
 if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
-const serializePlayerState=()=>({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0});
+const serializePlayerState=()=>({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0});
 const save=()=>{try{if(typeof currentUser==='undefined'||!currentUser){localStorage.setItem('tradeplus_state',JSON.stringify(serializePlayerState()))}else if(typeof queueCloudSave==='function'){queueCloudSave()}}catch(e){console.warn('Player save failed',e)}};save();
 const money=n=>'₽'+Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const rubPrice=(n,d=2)=>money(n*DEMO_RUB_RATE);
@@ -754,6 +774,7 @@ const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
 let cloudSaveTimer=null, isAdmin=false, playerDataReady=false;
 const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsergej@gmail.com';
 function saveProfile(){
+ const authCta=$('openAccountFromPanel');if(authCta)authCta.textContent=currentUser?'Открыть аккаунт':'Войти / создать аккаунт';
  const el=$('profileLabel');
  if(el)el.textContent=(isDev()?'[DEV] ':'')+profileName();
  const adminLink=$('openAdminPanel');
@@ -782,7 +803,7 @@ async function loadServerWallet(){
    if(typeof d.bal==='number')st.bal=Math.max(0,d.bal);
    if(Array.isArray(d.hist))st.hist=d.hist.slice(0,100);
    if(Array.isArray(d.open))st.open=d.open;
-   ['id','ty','tf','ind','cur','dur','wheelLast'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});
+   ['id','ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});
   }else{
    // First login: migrate this browser's existing demo progress to the cloud once.
    st.bal=Math.max(0,Number(st.bal)||10000);
