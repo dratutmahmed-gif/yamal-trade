@@ -448,7 +448,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
  <section class="account-modal">
   <div class="modal-head"><div><h2 id="adminTitle">⚙ Панель администратора</h2><small class="mu" id="adminSubtitle">Вход администратора</small></div><button class="modal-close" id="adminClose">Закрыть ✕</button></div>
   <div class="modal-content" id="adminPane">
-   <div class="account-form"><p class="mu">Введите пароль администратора.</p><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Пароль"><button class="account-action" id="adminLogin">Войти</button><p class="admin-muted">Демо-админка: пароль проверяется в браузере и не является защитой для публичного сайта.</p></div>
+   <p class="mu">Панель доступна только аккаунту с ролью admin в таблице user_roles. Доступ проверяется Supabase RLS.</p>
   </div>
  </section>
 </div>
@@ -510,7 +510,8 @@ let currentUser=null;
 let st={bal:900000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
 try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.open=Array.isArray(r.open)?r.open:[];st.id=Number(r.id)||1;['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
 if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
-const save=()=>{try{localStorage.setItem('tradeplus_state',JSON.stringify({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,50),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur}));if(typeof currentUser!=='undefined'&&currentUser)persistAccountWallet()}catch(e){}};save();
+const serializePlayerState=()=>({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0});
+const save=()=>{try{if(typeof currentUser==='undefined'||!currentUser){localStorage.setItem('tradeplus_state',JSON.stringify(serializePlayerState()))}else if(typeof queueCloudSave==='function'){queueCloudSave()}}catch(e){console.warn('Player save failed',e)}};save();
 const money=n=>'₽'+Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const rubPrice=(n,d=2)=>money(n*DEMO_RUB_RATE);
 const assetName=a=>a.n.replace('/USDT','/RUB');
@@ -722,7 +723,7 @@ $('profileClose').onclick=()=>showPage('trade');
 let wheelBusy=false,wheelRotation=0;
 const WHEEL_COOLDOWN=60*60*1000, WHEEL_KEY='tradeplus_wheel_last';
 function updateWheelState(){
- const lastSpin=Number(localStorage.getItem(WHEEL_KEY)||0),left=Math.max(0,WHEEL_COOLDOWN-(Date.now()-lastSpin));
+ const lastSpin=Number(currentUser?(st.wheelLast||0):localStorage.getItem(WHEEL_KEY)||0),left=Math.max(0,WHEEL_COOLDOWN-(Date.now()-lastSpin));
  const btn=$('wheelSpin'),result=$('wheelResult');
  if(!btn)return;
  if(left>0){btn.disabled=true;btn.textContent='СЛЕДУЮЩИЙ ЗАПУСК ЧЕРЕЗ '+Math.ceil(left/60000)+' МИН.';result.textContent='Бесплатное вращение доступно раз в час.'}
@@ -730,7 +731,7 @@ function updateWheelState(){
 }
 $('wheelSpin').addEventListener('click',()=>{
  if(wheelBusy)return;
- const lastSpin=Number(localStorage.getItem(WHEEL_KEY)||0);
+ const lastSpin=Number(currentUser?(st.wheelLast||0):localStorage.getItem(WHEEL_KEY)||0);
  if(Date.now()-lastSpin<WHEEL_COOLDOWN){updateWheelState();return}
  wheelBusy=true;const btn=$('wheelSpin'),visual=$('wheelVisual'),result=$('wheelResult');
  btn.disabled=true;btn.textContent='КОЛЕСО ВРАЩАЕТСЯ…';result.textContent='Начисляем виртуальную награду…';beep('spin');
@@ -738,7 +739,7 @@ $('wheelSpin').addEventListener('click',()=>{
  const roll=Math.random()*100;let acc=0,prize=prizes.find(p=>(acc+=p.w,roll<acc))||prizes[prizes.length-1];
  const segment=(prizes.indexOf(prize)+.5)*(360/prizes.length);wheelRotation+=360*6+(360-segment);
  visual.style.transform=`rotate(${wheelRotation}deg)`;
- setTimeout(()=>{st.bal=Math.round((st.bal+prize.v)*100)/100;save();info();localStorage.setItem(WHEEL_KEY,String(Date.now()));result.textContent=prize.v?`Начислено ${money(prize.v)} виртуальных средств`:'В этот раз без награды. Попробуй через час!';result.style.color='#c4adff';wheelBusy=false;beep('win');updateWheelState();toast(prize.v?'Виртуальная награда начислена':'Вращение завершено','#a78bfa')},4100);
+ setTimeout(()=>{st.bal=Math.round((st.bal+prize.v)*100)/100;save();info();if(currentUser){st.wheelLast=Date.now();save()}else localStorage.setItem(WHEEL_KEY,String(Date.now()));result.textContent=prize.v?`Начислено ${money(prize.v)} виртуальных средств`:'В этот раз без награды. Попробуй через час!';result.style.color='#c4adff';wheelBusy=false;beep('win');updateWheelState();toast(prize.v?'Виртуальная награда начислена':'Вращение завершено','#a78bfa')},4100);
 });
 setInterval(updateWheelState,30000);
 updateWheelState();
@@ -750,27 +751,83 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4lYKb45q8-aUG8SvaFpR2w_IT2cnYdM';
 let supabaseClient=null,accountPane='profile',serverWallet=10000,authBusy=false;
 try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(err){console.error('Supabase init failed',err)}
 const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
-const walletKey=()=>`tradeplus_wallet_${currentUser?.id||'guest'}`;
-function saveProfile(){if($('profileLabel'))$('profileLabel').textContent=profileName()}
+let cloudSaveTimer=null, isAdmin=false, playerDataReady=false;
+const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsergej@gmail.com';
+function saveProfile(){
+ const el=$('profileLabel');
+ if(el)el.textContent=(isDev()?'[DEV] ':'')+profileName();
+ const adminLink=$('openAdminPanel');
+ if(adminLink)adminLink.style.display=isAdmin?'inline-flex':'none';
+}
 function tradeCount(){return st.hist.length} function winsCount(){return st.hist.filter(t=>t.r>0).length} function netResult(){return st.hist.reduce((n,t)=>n+t.r,0)}
 function earned(){return []} function missions(){return []}
-async function loadServerWallet(){
- if(!currentUser)return;
- try{const saved=localStorage.getItem(walletKey());serverWallet=saved===null?10000:Math.max(0,Number(saved)||0);st.bal=serverWallet;save();info();}
- catch(err){serverWallet=st.bal;toast('Не удалось прочитать локальный баланс.','#f07178')}
+function queueCloudSave(){
+ if(!currentUser||!supabaseClient||!playerDataReady)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(async()=>{
+  const payload={user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()};
+  const {error}=await supabaseClient.from('player_data').upsert(payload,{onConflict:'user_id'});
+  if(error){console.error('Cloud save failed:',error);toast('Не удалось сохранить профиль в облако. Проверь таблицу player_data.','#f07178')}
+  else {serverWallet=st.bal}
+ },450);
 }
-function persistAccountWallet(){if(!currentUser)return;serverWallet=st.bal;try{localStorage.setItem(walletKey(),String(serverWallet))}catch(err){toast('Браузер запретил сохранение баланса.','#f07178')}}
+async function loadServerWallet(){
+ if(!currentUser||!supabaseClient)return;
+ playerDataReady=false;
+ try{
+  const {data,error}=await supabaseClient.from('player_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(data?.data){
+   const d=data.data;
+   if(typeof d.bal==='number')st.bal=Math.max(0,d.bal);
+   if(Array.isArray(d.hist))st.hist=d.hist.slice(0,100);
+   if(Array.isArray(d.open))st.open=d.open;
+   ['id','ty','tf','ind','cur','dur','wheelLast'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});
+  }else{
+   // First login: migrate this browser's existing demo progress to the cloud once.
+   st.bal=Math.max(0,Number(st.bal)||10000);
+  }
+  serverWallet=st.bal;playerDataReady=true;
+  await supabaseClient.from('player_data').upsert({user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  // Remove old per-browser copies after cloud migration.
+  localStorage.removeItem('tradeplus_wallet_'+currentUser.id);
+  localStorage.removeItem('tradeplus_state');
+  localStorage.removeItem('yt');
+  info();saveProfile();
+ }catch(err){
+  console.error('Cloud player data load failed:',err);
+  toast('Не удалось загрузить данные из Supabase. Проверь SQL и политики доступа.','#f07178');
+ }
+}
+function persistAccountWallet(){if(currentUser){serverWallet=st.bal;queueCloudSave()}}
+async function checkAdmin(){
+ isAdmin=false;if(!currentUser||!supabaseClient)return;
+ const {data,error}=await supabaseClient.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.warn('Admin role lookup:',error);return}
+ isAdmin=data?.role==='admin';
+}
+async function renderAdminPanel(){
+ const pane=$('adminPane');if(!pane)return;
+ if(!isAdmin){pane.innerHTML='<p class="mu">Доступ запрещён. Требуется роль администратора в Supabase.</p>';return}
+ pane.innerHTML='<p class="mu">Загрузка пользователей…</p>';
+ const {data,error}=await supabaseClient.from('player_data').select('user_id,email,data,updated_at').order('updated_at',{ascending:false}).limit(200);
+ if(error){pane.innerHTML='<p class="mu">Ошибка загрузки: '+escapeHtml(error.message)+'</p>';return}
+ pane.innerHTML='<div class="admin-grid"><div class="admin-box"><h3>Пользователи</h3><strong>'+data.length+'</strong><p class="mu">Записей профилей</p></div><div class="admin-box"><h3>Права доступа</h3><strong>DEV</strong><p class="mu">Администратор подтверждён базой данных</p></div></div><div style="overflow:auto;margin-top:14px"><table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Почта</th><th align="right">Баланс</th><th align="left">Обновлён</th></tr></thead><tbody>'+data.map(u=>'<tr><td style="padding:9px;border-bottom:1px solid var(--ln)">'+escapeHtml(u.email||u.user_id)+'</td><td align="right" style="padding:9px;border-bottom:1px solid var(--ln)">'+money(u.data?.bal||0)+'</td><td style="padding:9px;border-bottom:1px solid var(--ln)">'+new Date(u.updated_at).toLocaleString('ru-RU')+'</td></tr>').join('')+'</tbody></table></div>';
+}
 function authMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#f07178':'#a78bfa'}}
 function authErrorMessage(error){const m=String(error?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Неверная почта или пароль.';if(m.includes('already registered')||m.includes('already been registered'))return 'Этот адрес уже зарегистрирован. Попробуй войти.';if(m.includes('password'))return 'Пароль должен содержать не менее 6 символов.';if(m.includes('fetch')||m.includes('network'))return 'Нет соединения с сервером авторизации. Проверь интернет и настройки Supabase.';return error?.message||'Не удалось выполнить запрос. Попробуй ещё раз.'}
 function renderAccount(){
  const pane=$('accountPane');$('accountTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===accountPane));
  if(accountPane!=='profile'){pane.innerHTML='<h3>'+({achievements:'Достижения',missions:'Задания',leaderboard:'Рейтинг'}[accountPane]||'Раздел')+'</h3><p class="mu" style="margin-top:10px">Статистика появится по мере использования учебного терминала.</p>';return}
  if(!currentUser){pane.innerHTML=`<div class="auth-layout"><div class="auth-intro"><span class="eyebrow">TRADE+ ID</span><h3>Твой учебный профиль</h3><p class="mu">Создай аккаунт или войди, чтобы сохранить профиль. Для регистрации используй свою электронную почту.</p><div class="auth-benefit">✓ Сохранение сессии<br>✓ Личный виртуальный баланс<br>✓ История учебных сделок</div></div><div class="account-form"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов"><button class="account-action" id="authSignIn">Войти в аккаунт</button><button class="account-secondary" id="authSignUp">Создать аккаунт</button><button class="text-link" id="authReset">Забыли пароль?</button><p class="mu auth-message" id="authMessage" aria-live="polite"></p><p class="auth-disclaimer">Учётная запись нужна для учебного режима. Пароль обрабатывается Supabase Auth, а не сохраняется в этом HTML.</p></div></div>`;return}
- pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml(currentUser.email||'Пользователь')}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div></div><p class="mu" style="margin-top:14px">Баланс хранится локально в этом браузере. Для синхронизации между устройствами потребуется настроить серверную таблицу и политики доступа.</p><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
+ pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml((isDev()?'[DEV] ':'')+(currentUser.email||'Пользователь'))}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div></div><p class="mu" style="margin-top:14px">Профиль и учебный прогресс сохраняются в Supabase и доступны после входа с другого устройства.</p><button class="account-secondary" id="openAdminPanel" style="margin-top:14px;display:none">⚙ Админ-панель</button><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
 }
+$('adminClose').addEventListener('click',()=>$('adminModal').classList.remove('show'));
 $('accountPane').addEventListener('click',async e=>{
+ if(e.target.closest('#openAdminPanel')){$('adminModal').classList.add('show');await renderAdminPanel();return}
+
  const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
- if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
+ if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;playerDataReady=false;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
  const email=$('authEmail')?.value?.trim(),password=$('authPassword')?.value;
  if(!supabaseClient){authMessage('Сервис авторизации не загрузился. Проверь подключение к CDN и настройки Supabase.',true);return}
  if(!email||!/^\S+@\S+\.\S+$/.test(email)){authMessage('Введи корректный адрес электронной почты.',true);return}
@@ -784,17 +841,17 @@ $('accountPane').addEventListener('click',async e=>{
   if(result.error){authMessage(authErrorMessage(result.error),true);return}
   if(action==='authSignUp'&&!result.data.session){authMessage('Письмо для подтверждения отправлено на почту. Подтверди адрес, затем войди.');return}
   if(action==='authReset'){authMessage('Если адрес зарегистрирован, письмо для сброса пароля отправлено.');return}
-  currentUser=result.data.user||result.data.session?.user||null;if(currentUser){await loadServerWallet();renderAccount();saveProfile();toast('Вход выполнен','#a78bfa')}
+  currentUser=result.data.user||result.data.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin();renderAccount();saveProfile();toast('Вход выполнен','#a78bfa')}
  }catch(err){authMessage(authErrorMessage(err),true)}finally{authBusy=false;const current=action==='authSignIn'?'Войти в аккаунт':action==='authSignUp'?'Создать аккаунт':'Отправить письмо';if(btn?.isConnected){btn.disabled=false;btn.textContent=current}}
 });
 if(supabaseClient){
  supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
-  if(currentUser){loadServerWallet().then(()=>{if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
+  if(currentUser){loadServerWallet().then(async()=>{await checkAdmin();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
   else{serverWallet=10000;st.bal=serverWallet;info()}
   saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
  });
- supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser)await loadServerWallet();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
+ supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
 }
 
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
