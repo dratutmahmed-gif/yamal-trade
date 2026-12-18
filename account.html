@@ -456,6 +456,19 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
+// Безопасное отображение пользовательского текста в HTML.
+function VescapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+// Совместимость с местами, где используется имя escapeHtml.
+function escapeHtml(value) { return VescapeHtml(value); }
+
 (function(){
   const screen=document.getElementById('welcomeScreen');
   const enter=document.getElementById('welcomeEnter');
