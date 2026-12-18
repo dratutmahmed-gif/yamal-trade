@@ -463,7 +463,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
  </section>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 
 // Безопасное отображение пользовательского текста в HTML.
@@ -861,6 +861,7 @@ $('accountPane').addEventListener('click',async e=>{
  if(action==='authSignUp'&&!$('authTerms')?.checked){authMessage('Для регистрации отметь ознакомление с демонстрационными материалами.',true);return}
  if(authBusy)return;authBusy=true;const btn=e.target.closest('button');btn.disabled=true;btn.textContent='Подождите…';
  try{
+  if(!supabaseClient)throw new Error('Не удалось загрузить модуль авторизации Supabase. Обнови страницу или проверь доступ к CDN.');
   let result;
   if(action==='authSignUp')result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0],data:{tradeplus_terms_version:'1.0',tradeplus_terms_accepted_at:new Date().toISOString()}}});
   else if(action==='authSignIn')result=await supabaseClient.auth.signInWithPassword({email,password});
@@ -872,13 +873,15 @@ $('accountPane').addEventListener('click',async e=>{
  }catch(err){authMessage(authErrorMessage(err),true)}finally{authBusy=false;const current=action==='authSignIn'?'Войти в аккаунт':action==='authSignUp'?'Создать аккаунт':'Отправить письмо';if(btn?.isConnected){btn.disabled=false;btn.textContent=current}}
 });
 if(supabaseClient){
- supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ if(!supabaseClient){console.error('Supabase client unavailable: SDK failed to load');return;}
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
   if(currentUser){loadServerWallet().then(async()=>{await checkAdmin();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
   else{serverWallet=10000;st.bal=serverWallet;info()}
   saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
  });
- supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
+ if(!supabaseClient){console.error('Supabase client unavailable: SDK failed to load');return;}
+  supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
 }
 
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
