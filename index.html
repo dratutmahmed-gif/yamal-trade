@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Yamal Trade — Учебный симулятор</title>
-<meta name="claude:search" content="Yamal Trade — учебный симулятор рынка с виртуальными средствами, графиками и аккаунтами пользователей.">
+<title>Trade+ — Учебный торговый терминал</title>
+<meta name="claude:search" content="Trade+ — учебный торговый терминал с реальными рыночными котировками и виртуальным портфелем.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -83,7 +83,7 @@ header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* Yamal Trade 3.0 — account & progression */
+/* Trade+ 3.0 — account & progression */
 .profile-btn{background:var(--p2);border:1px solid var(--ln);padding:9px 13px;border-radius:10px;font-weight:800}
 .profile-btn:hover{border-color:var(--ac);color:var(--ac)}
 .modal-backdrop{position:fixed;inset:0;background:rgba(3,7,18,.78);backdrop-filter:blur(8px);z-index:120;display:none;align-items:center;justify-content:center;padding:16px}
@@ -240,7 +240,7 @@ header{position:sticky;top:0;z-index:60}
 @media(max-width:900px){header{position:relative}.panel{position:static;max-height:none}.main{padding:8px;gap:8px}.assets{border-radius:10px}.chartbox{height:clamp(300px,58vh,470px)}.trades{height:220px}}
 @media(max-width:560px){header{gap:6px}.demo{order:3}.feed{order:4;width:100%}.sp{display:none}.bal{margin-left:auto}.profile-btn,.btn{padding:8px 10px;font-size:12px}.main{padding:7px}.admin-grid{grid-template-columns:1fr}.admin-table{font-size:11px}.row{font-size:11px;gap:4px;padding:7px 4px}}
 
-/* YAMAL TRADE — premium product redesign */
+/* TRADE+ — premium product redesign */
 :root{--bg:#080d16;--p:#101927;--p2:#152235;--ln:rgba(184,198,218,.13);--tx:#f3f6fb;--mu:#91a0b5;--ac:#d8b46a;--up:#39c995;--dn:#f07178}
 body{background:radial-gradient(ellipse at 50% -18%,rgba(61,94,126,.23),transparent 50%),#080d16;color:var(--tx);letter-spacing:.005em}
 header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgba(9,16,27,.91);border-bottom:1px solid rgba(216,180,106,.17);backdrop-filter:blur(18px);box-shadow:0 12px 40px #0003}
@@ -292,6 +292,36 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
 .nav-link.active{background:rgba(243,196,91,.12);border-color:rgba(243,196,91,.25);color:#f3c45b}
 .btn:active,.nav-link:active,.account-action:active{transform:translateY(1px) scale(.98)}
 @media(max-width:600px){.primary-nav{order:5;width:100%;display:flex}.primary-nav .nav-link{flex:1;padding:8px 5px}.promo-line button{padding:0 11px}}
+
+/* TRADE+ — violet premium terminal */
+:root{--bg:#090713;--p:#120e20;--p2:#1b1530;--ln:rgba(190,166,255,.16);--tx:#f7f4ff;--mu:#a59ab9;--ac:#a78bfa;--up:#45d6a2;--dn:#ff718b;color-scheme:dark}
+body{background:radial-gradient(ellipse at 18% -12%,rgba(124,83,226,.24),transparent 42%),radial-gradient(ellipse at 90% 12%,rgba(77,49,145,.18),transparent 35%),#090713;color:var(--tx)}
+header{background:rgba(13,9,25,.92);border-bottom-color:rgba(167,139,250,.2)}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.06em}.logo svg{filter:drop-shadow(0 5px 16px rgba(142,103,255,.32))}.brand-plus{color:#c4adff;font-weight:900;margin-left:1px}.logo small{color:#c4adff}
+.logo,.welcome-logo{background:linear-gradient(100deg,#fff 8%,#d8c9ff 35%,#a78bfa 58%,#eee8ff 78%,#fff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:brandShine 5s linear infinite}
+.logo svg{background:none}.logo .brand-plus{color:#bda2ff}
+@keyframes brandShine{to{background-position:220% center}}
+.primary-nav{background:rgba(167,139,250,.055);border-color:var(--ln)}.nav-link{color:#b6a9d0}.nav-link.active{color:#e5d9ff;background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(113,75,202,.08));box-shadow:inset 0 0 0 1px rgba(167,139,250,.25)}
+.demo,.practice-pill{background:rgba(69,214,162,.09);border:1px solid rgba(69,214,162,.2);color:#8ceac7}
+.bal{background:linear-gradient(145deg,#21183a,#151024);border-color:rgba(167,139,250,.28)}.bal b{color:#e1d5ff}
+.btn:not(.g),.account-action{background:linear-gradient(115deg,#c5afff,#875ce8 58%,#7047d1);color:#fff;box-shadow:0 8px 24px rgba(121,82,214,.22)}
+.btn.g,.profile-btn,.account-secondary{background:rgba(255,255,255,.035);border-color:var(--ln)}
+.holiday-banner{background:rgba(22,15,39,.8);border-color:rgba(167,139,250,.12);color:#c4b8dc}.holiday-banner span{color:#c4adff}
+.card{background:linear-gradient(155deg,rgba(24,18,42,.98),rgba(14,11,26,.98));border-color:rgba(190,166,255,.14);box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.025)}
+.as.on{background:linear-gradient(90deg,rgba(167,139,250,.16),rgba(167,139,250,.025));box-shadow:inset 2px 0 #a78bfa}.as em{color:#c4adff}
+.seg{background:#100c1e;border-color:var(--ln)}.seg button.on,.dur button.on,.tabs button.on{color:#d8c9ff;background:rgba(167,139,250,.16)}
+.cw{background:radial-gradient(ellipse at 50% 100%,rgba(117,78,199,.13),transparent 65%)}
+.amt{background:#100c1e;border-color:var(--ln)}.chips button,.dur button{background:#171128;border-color:var(--ln)}
+.profit{background:linear-gradient(145deg,rgba(69,214,162,.08),rgba(167,139,250,.035));border-color:rgba(69,214,162,.16)}.profit b{color:#75e4ba}
+.u{background:linear-gradient(120deg,#168e70,#38c995)}.d{background:linear-gradient(120deg,#b83e68,#ed7189)}
+.welcome-screen{background:radial-gradient(ellipse at 50% 25%,rgba(104,67,190,.36),transparent 55%),linear-gradient(145deg,rgba(8,5,18,.99),rgba(19,12,37,.99))}.welcome-card{background:linear-gradient(150deg,#21183a,#100b20);border-color:rgba(167,139,250,.32)}.welcome-card:before{background:linear-gradient(90deg,#6542c4,#d7c5ff,#8a62e8,#6542c4)}.welcome-logo span{color:#c4adff}.welcome-tag{color:#bda7f5}.welcome-enter{background:linear-gradient(110deg,#c5afff,#8055df);color:#fff}
+#rouletteView .account-modal,#accountModal .account-modal{background:linear-gradient(145deg,#1b1430,#100b1d);border-color:rgba(167,139,250,.23)}#wheelVisual{border-color:#a78bfa!important;background:conic-gradient(#6542c4 0 16.66%,#9b7be8 16.66% 33.33%,#39275f 33.33% 50%,#7652bf 50% 66.66%,#b79aff 66.66% 83.33%,#49316f 83.33% 100%)!important}#wheelVisual>div{background:radial-gradient(circle at 35% 30%,#342454,#100b1d)!important;border-color:#bda2ff!important}
+.account-card,.admin-box{background:rgba(167,139,250,.045);border-color:var(--ln)}.account-card strong{color:#ded2ff}.account-form input{background:#100c1e;border-color:var(--ln)}.progress-track span{background:linear-gradient(90deg,#7652bf,#c4adff)}#toast{background:#21183a;border-color:rgba(167,139,250,.25)}
+.trade-panel{gap:15px!important}.terminal-heading{display:flex;align-items:center;justify-content:space-between}.terminal-heading h3{font-size:19px;margin-top:3px}.eyebrow{font-size:9px;font-weight:900;letter-spacing:.18em;color:#bda2ff}.practice-pill{font-size:9px;font-weight:900;letter-spacing:.1em;padding:6px 9px;border-radius:30px}.selected-market{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(167,139,250,.07);border:1px solid var(--ln)}.selected-market>div{display:grid;gap:2px;min-width:0}.selected-market b{font-size:13px}.selected-market small{font-size:10px;color:var(--mu)}.selected-market strong{margin-left:auto;font-size:13px;color:#d7c8ff}.market-dot{width:9px;height:9px;border-radius:50%;background:#45d6a2;box-shadow:0 0 12px #45d6a277}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.chips button{font-size:10px;padding:8px 2px}.dur button{font-size:10px;padding:9px 2px}.go button{display:grid;grid-template-columns:22px 1fr;align-items:center;text-align:left;column-gap:8px}.go button span{font-size:13px}.go button small{grid-column:2;font-size:10px;opacity:.82;font-weight:600}.note{line-height:1.55}.auth-layout{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}.auth-intro{padding:12px 4px}.auth-intro h3{font-size:25px;letter-spacing:-.04em;margin:10px 0}.auth-benefit{margin-top:24px;line-height:2.2;color:#c7b6ef;font-size:12px}.account-form label{font-size:11px;font-weight:800;color:#c8bcdf}.auth-message{min-height:22px}.auth-disclaimer{font-size:10px;line-height:1.5;color:#85799d}.text-link{color:#c4adff;text-align:left;font-size:11px;font-weight:800}.account-form .account-action,.account-form .account-secondary{width:100%}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.trade-panel{position:static;max-height:none}}
+@media(max-width:650px){.auth-layout{grid-template-columns:1fr;gap:18px}.auth-intro h3{font-size:21px}.primary-nav{order:5;width:100%}.nav-link{flex:1;padding:9px 5px;font-size:10px}.trade-panel{padding:14px!important}.main{min-height:0}}
+@media(prefers-reduced-motion:reduce){.logo,.welcome-logo{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -299,10 +329,10 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
 <div id="welcomeScreen" class="welcome-screen">
   <div class="welcome-card">
     <div class="welcome-snow">❄ ✦ ❄</div>
-    <div class="welcome-logo">YAMAL <span>TRADE</span></div>
+    <div class="welcome-logo">TRADE<span>+</span></div>
     <div class="welcome-tag">НОВОГОДНИЙ СЕЗОН</div>
     <div class="welcome-divider"></div>
-    <div class="welcome-credit-label">РАЗРАБОТЧИК</div>
+    <div class="welcome-credit-label">РАЗРАБОТЧИКИ</div>
     <div class="welcome-name">Серега Ланцев</div>
     <div class="welcome-credit-label sponsor-label">СПОНСОР ПРОЕКТА</div>
     <div class="welcome-name">Алексей Ланцев</div>
@@ -313,12 +343,13 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
 </div>
 
 <header>
-  <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f5a524"/><path d="M6 22l7-8 5 5 8-11" fill="none" stroke="#1b1300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Yamal <small>Trade</small></div>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="tpGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bda2ff"/><stop offset="1" stop-color="#7547e8"/></linearGradient></defs><rect width="36" height="36" rx="11" fill="url(#tpGrad)"/><path d="M7 24l7-8 5 4 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="8" r="2" fill="#fff"/></svg>Trade<span class="brand-plus">+</span></div>
   <span class="demo">УЧЕБНЫЙ СИМУЛЯТОР · ВИРТУАЛЬНЫЕ СРЕДСТВА</span>
   <span id="feed" class="feed wait">Подключение рынка…</span>
   <nav class="primary-nav" aria-label="Главная навигация">
     
-    <button class="nav-link active" data-page="trade">↗ Трейд</button>
+    <button class="nav-link active" data-page="trade">↗ Терминал</button>
+    <button class="nav-link" data-page="wheel">✦ Колесо</button>
     <button class="nav-link" data-page="account">♙ Аккаунт</button>
   </nav>
   <div class="sp"></div>
@@ -345,13 +376,15 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
       <div class="list" id="ls"></div>
     </div>
   </section>
-  <aside class="card panel" style="display:flex;flex-direction:column;gap:14px;padding:18px">
-    <h3>Учебный терминал</h3>
-    <p class="mu">Здесь отображаются рыночные котировки для обучения. Ставки на направление и колесо удачи отключены.</p>
-    <div class="account-card"><small>Режим</small><strong>Виртуальный портфель</strong></div>
-    <p class="note">Следующий этап — добавить покупку и продажу виртуальных активов с серверной проверкой баланса. Реальные деньги, депозиты и вывод средств не поддерживаются.</p>
-    <button class="account-action" id="openAccountFromPanel">Войти / регистрация</button>
-    <div style="display:none" aria-hidden="true"><div class="chips"><button data-a="100">100</button></div><input id="am" value="100"><button id="m"></button><button id="pl"></button><div id="du"><button data-s="30"></button></div><button id="bu"></button><button id="bd"></button><b id="pf"></b><span id="pc"></span><span id="ex"></span></div>
+  <aside class="card panel trade-panel">
+    <div class="terminal-heading"><div><span class="eyebrow">TRADE TERMINAL</span><h3>Новая сделка</h3></div><span class="practice-pill">● DEMO</span></div>
+    <div class="selected-market"><span class="market-dot"></span><div><b id="terminalAsset">BTC/RUB</b><small>Рыночный актив</small></div><strong id="terminalPrice">—</strong></div>
+    <div><div class="lbl">Сумма сделки</div><div class="amt"><button id="m" aria-label="Уменьшить сумму">−</button><input id="am" type="number" min="1" step="1" value="1000" inputmode="numeric"><button id="pl" aria-label="Увеличить сумму">+</button></div><div class="chips"><button data-a="500">500 ₽</button><button data-a="1000">1 000 ₽</button><button data-a="5000">5 000 ₽</button><button data-a="max">MAX</button></div></div>
+    <div><div class="lbl">Время сделки</div><div class="dur" id="du"><button data-s="30">30 сек</button><button data-s="60">1 мин</button><button data-s="180">3 мин</button><button data-s="300">5 мин</button></div></div>
+    <div class="profit"><span id="pc">Потенциальный результат</span><b id="pf">+₽820</b><small id="ex">Закрытие —</small></div>
+    <div class="go"><button class="u" id="bu">▲ <span>ВЫШЕ</span><small>Рост цены</small></button><button class="d" id="bd">▼ <span>НИЖЕ</span><small>Снижение цены</small></button></div>
+    <p class="note">Только учебная симуляция. Сделки используют виртуальные средства и не являются финансовыми операциями.</p>
+    <button class="account-secondary" id="openAccountFromPanel">Войти / создать аккаунт</button>
   </aside>
 </div>
 <div id="snowfall" aria-hidden="true"></div>
@@ -362,9 +395,9 @@ header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgb
   <div class="modal-head"><div><h2 id="wheelTitle">Колесо удачи</h2><small class="mu">Призы начисляются только на виртуальный демо-баланс</small></div><button class="modal-close" id="wheelClose">Закрыть ✕</button></div>
   <div class="modal-content wheel-content" style="text-align:center">
    <div class="wheel-stage"><div class="wheel-pointer">◆</div><div id="wheelVisual" style="width:min(340px,78vw);height:min(340px,78vw);margin:8px auto 18px;border-radius:50%;border:8px solid #f3c45b;background:conic-gradient(#e65b65 0 15%,#f3c45b 15% 30%,#2d8d79 30% 45%,#376c9c 45% 60%,#8a5bb5 60% 75%,#c47a3b 75% 90%,#e65b65 90% 100%);box-shadow:0 12px 35px #0008;display:grid;place-items:center;position:relative;transition:transform 4s cubic-bezier(.12,.75,.15,1)">
-    <div style="width:72%;height:72%;border-radius:50%;background:#17203a;border:3px solid #f3c45b;display:grid;place-items:center;padding:18px;font-weight:800;font-size:19px">YAMAL<br><span style="color:#f3c45b">LUCKY</span></div>
+    <div style="width:72%;height:72%;border-radius:50%;background:#17203a;border:3px solid #f3c45b;display:grid;place-items:center;padding:18px;font-weight:800;font-size:19px">TRADE<br><span style="color:#bda2ff">LUCKY +</span></div>
    </div></div>
-   <p class="mu" style="margin-bottom:12px">Главный приз — <b style="color:#f3c45b">₽9 000 000</b> (шанс 1%).</p>
+   <p class="mu" style="margin-bottom:12px">Главный приз — <b style="color:#bda2ff">₽100</b> (шанс 1%).</p>
    <button class="account-action" id="wheelSpin" style="width:100%">КРУТИТЬ КОЛЕСО</button>
    <p id="wheelResult" class="mu" style="margin-top:14px;min-height:22px">Удачи!</p>
    <p class="mu" style="font-size:11px;margin-top:8px">Это игровая механика демо-платформы. Реальные деньги не используются.</p>
@@ -431,10 +464,11 @@ const TK=1000,$=i=>document.getElementById(i);
 const DEMO_RUB_RATE=90; // фиксированный учебный коэффициент пересчёта USDT→RUB, не биржевой курс
 A.forEach(a=>{a.t=[];a.realCandles=[];a.lastPrice=0;a.lastUpdate=0;a.loaded=false});
 let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
+let currentUser=null;
 let st={bal:900000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
-try{const r=JSON.parse(localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
+try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.open=Array.isArray(r.open)?r.open:[];st.id=Number(r.id)||1;['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
 if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
-const save=()=>{try{localStorage.setItem('yt',JSON.stringify({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,50),ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur}))}catch(e){}};save();
+const save=()=>{try{localStorage.setItem('tradeplus_state',JSON.stringify({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,50),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur}));if(typeof currentUser!=='undefined'&&currentUser)persistAccountWallet()}catch(e){}};save();
 const money=n=>'₽'+Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const rubPrice=(n,d=2)=>money(n*DEMO_RUB_RATE);
 const assetName=a=>a.n.replace('/USDT','/RUB');
@@ -485,7 +519,7 @@ const sd=(v,m,n)=>v.map((_,i)=>i<n-1?null:Math.sqrt(v.slice(i-n+1,i+1).reduce((s
 function renderAssets(){$('al').innerHTML=A.map((a,i)=>`<button class="as ${i==st.cur?'on':''}" data-i="${i}"><span><b>${assetName(a)}</b><i id="pr${i}">${a.loaded?rubPrice(last(a),a.d):'Загрузка…'}</i></span><em>${a.pay}%</em></button>`).join('')}
 function info(){
   const a=cur(),x=amt(),p=last(a);
-  $('an').textContent=assetName(a);$('ap').textContent=rubPrice(p,a.d);$('bal').textContent=money(st.bal);
+  $('an').textContent=assetName(a);$('ap').textContent=rubPrice(p,a.d);$('bal').textContent=money(st.bal);if($('terminalAsset'))$('terminalAsset').textContent=assetName(a);if($('terminalPrice'))$('terminalPrice').textContent=a.loaded?rubPrice(p,a.d):'Загрузка…';
   $('pf').textContent='+'+money(x*a.pay/100);
   $('pc').textContent='Доход '+a.pay+'% · выплата '+money(x*(1+a.pay/100));
   $('ex').textContent='Закрытие в '+fmt(Date.now()+st.dur*1000,true);
@@ -624,8 +658,8 @@ document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');
 $('am').oninput=info;
 $('m').onclick=()=>{$('am').value=Math.max(1,amt()-50);info()};
 $('pl').onclick=()=>{$('am').value=amt()+50;info()};
-// Legacy directional-trade controls are removed from the interface.
-// Пополнение через обычную кнопку отключено; виртуальные начисления доступны только в демо-админке и колесе.
+$('bu').onclick=()=>trade(1);$('bd').onclick=()=>trade(-1);
+// Реальные деньги и пополнения не используются: сделки только виртуальные.
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Звук':'🔇 Без звука';$('sound').setAttribute('aria-pressed',String(soundOn));if(soundOn)beep('tap')};
 if($('reset'))$('reset').onclick=()=>toast('Сброс локального баланса отключён.','#8a98b8');
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));lists()};
@@ -635,69 +669,96 @@ renderAssets();sync();info();lists();draw();
 
 /* Главные разделы приложения: рулетка, терминал и кабинет. */
 function showPage(name){
- const pages={trade:$('tradeView'),account:$('accountModal')};
+ const pages={trade:$('tradeView'),wheel:$('rouletteView'),account:$('accountModal')};
  Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));
  document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
  if(name==='trade'){requestAnimationFrame(()=>{draw();info()})}
  if(name==='account'){accountPane='profile';renderAccount()}
+ if(name==='wheel')updateWheelState();
  window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 document.querySelector('.primary-nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
 if($('wheelClose'))$('wheelClose').onclick=()=>showPage('trade');
 $('profileClose').onclick=()=>showPage('trade');
-/* Бесплатное колесо с виртуальными наградами: без ставки и без покупок. */
+/* Бесплатное колесо: виртуальные награды, один запуск в час. */
 let wheelBusy=false,wheelRotation=0;
+const WHEEL_COOLDOWN=60*60*1000, WHEEL_KEY='tradeplus_wheel_last';
+function updateWheelState(){
+ const lastSpin=Number(localStorage.getItem(WHEEL_KEY)||0),left=Math.max(0,WHEEL_COOLDOWN-(Date.now()-lastSpin));
+ const btn=$('wheelSpin'),result=$('wheelResult');
+ if(!btn)return;
+ if(left>0){btn.disabled=true;btn.textContent='СЛЕДУЮЩИЙ ЗАПУСК ЧЕРЕЗ '+Math.ceil(left/60000)+' МИН.';result.textContent='Бесплатное вращение доступно раз в час.'}
+ else{btn.disabled=false;btn.textContent='КРУТИТЬ КОЛЕСО';result.textContent='Бесплатное вращение доступно!'}
+}
 $('wheelSpin').addEventListener('click',()=>{
  if(wheelBusy)return;
+ const lastSpin=Number(localStorage.getItem(WHEEL_KEY)||0);
+ if(Date.now()-lastSpin<WHEEL_COOLDOWN){updateWheelState();return}
  wheelBusy=true;const btn=$('wheelSpin'),visual=$('wheelVisual'),result=$('wheelResult');
- btn.disabled=true;btn.textContent='КОЛЕСО ВРАЩАЕТСЯ…';result.textContent='Определяем виртуальную награду…';beep('spin');
- const prizes=[{v:9000000,w:1},{v:900000,w:9},{v:450000,w:20},{v:225000,w:25},{v:90000,w:25},{v:45000,w:20}];
- const roll=Math.random()*100,prize=prizes.find((p,i)=>roll<prizes.slice(0,i+1).reduce((n,x)=>n+x.w,0));
+ btn.disabled=true;btn.textContent='КОЛЕСО ВРАЩАЕТСЯ…';result.textContent='Начисляем виртуальную награду…';beep('spin');
+ const prizes=[{v:100,w:1},{v:10,w:9},{v:5,w:20},{v:2,w:25},{v:1,w:25},{v:0,w:20}];
+ const roll=Math.random()*100;let acc=0,prize=prizes.find(p=>(acc+=p.w,roll<acc))||prizes[prizes.length-1];
  const segment=(prizes.indexOf(prize)+.5)*(360/prizes.length);wheelRotation+=360*6+(360-segment);
  visual.style.transform=`rotate(${wheelRotation}deg)`;
- setTimeout(()=>{st.bal=Math.round((st.bal+prize.v)*100)/100;save();info();result.textContent=`Вам начислено ${money(prize.v)} виртуальных средств`;result.style.color='#f0d69b';btn.disabled=false;btn.textContent='КРУТИТЬ ЕЩЁ РАЗ';wheelBusy=false;beep('win');toast('Награда начислена на демо-баланс','#2bc275')},4100);
+ setTimeout(()=>{st.bal=Math.round((st.bal+prize.v)*100)/100;save();info();localStorage.setItem(WHEEL_KEY,String(Date.now()));result.textContent=prize.v?`Начислено ${money(prize.v)} виртуальных средств`:'В этот раз без награды. Попробуй через час!';result.style.color='#c4adff';wheelBusy=false;beep('win');updateWheelState();toast(prize.v?'Виртуальная награда начислена':'Вращение завершено','#a78bfa')},4100);
 });
+setInterval(updateWheelState,30000);
+updateWheelState();
 
-/* Supabase auth: only public URL + publishable key belong in this client file. */
+/* Supabase Auth. Баланс этого статического демо хранится локально на устройстве;
+   таблица wallets не требуется. Для общего баланса между устройствами нужен backend/RLS. */
 const SUPABASE_URL='https://nmovlbcbfraxgszxvlwc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4lYKb45q8-aUG8SvaFpR2w_IT2cnYdM';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentUser=null, accountPane='profile', serverWallet=10000;
+let supabaseClient=null,accountPane='profile',serverWallet=10000,authBusy=false;
+try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(err){console.error('Supabase init failed',err)}
 const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
+const walletKey=()=>`tradeplus_wallet_${currentUser?.id||'guest'}`;
 function saveProfile(){if($('profileLabel'))$('profileLabel').textContent=profileName()}
-function tradeCount(){return 0} function winsCount(){return 0} function netResult(){return 0}
+function tradeCount(){return st.hist.length} function winsCount(){return st.hist.filter(t=>t.r>0).length} function netResult(){return st.hist.reduce((n,t)=>n+t.r,0)}
 function earned(){return []} function missions(){return []}
 async function loadServerWallet(){
  if(!currentUser)return;
- const {data,error}=await supabaseClient.from('wallets').select('balance').eq('user_id',currentUser.id).single();
- if(error){toast('Не удалось загрузить баланс: '+error.message,'#ee4a52');return}
- serverWallet=Number(data.balance);st.bal=serverWallet;info();
+ try{const saved=localStorage.getItem(walletKey());serverWallet=saved===null?10000:Math.max(0,Number(saved)||0);st.bal=serverWallet;save();info();}
+ catch(err){serverWallet=st.bal;toast('Не удалось прочитать локальный баланс.','#f07178')}
 }
+function persistAccountWallet(){if(!currentUser)return;serverWallet=st.bal;try{localStorage.setItem(walletKey(),String(serverWallet))}catch(err){toast('Браузер запретил сохранение баланса.','#f07178')}}
+function authMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#f07178':'#a78bfa'}}
+function authErrorMessage(error){const m=String(error?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Неверная почта или пароль.';if(m.includes('already registered')||m.includes('already been registered'))return 'Этот адрес уже зарегистрирован. Попробуй войти.';if(m.includes('password'))return 'Пароль должен содержать не менее 6 символов.';if(m.includes('fetch')||m.includes('network'))return 'Нет соединения с сервером авторизации. Проверь интернет и настройки Supabase.';return error?.message||'Не удалось выполнить запрос. Попробуй ещё раз.'}
 function renderAccount(){
  const pane=$('accountPane');$('accountTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===accountPane));
- if(accountPane!=='profile'){
-  pane.innerHTML='<h3>'+({achievements:'Достижения',missions:'Задания',leaderboard:'Рейтинг'}[accountPane]||'Раздел')+'</h3><p class="mu" style="margin-top:10px">Этот раздел будет подключён после настройки серверного портфеля.</p>';return;
- }
- if(!currentUser){pane.innerHTML=`<div class="account-form"><h3>Аккаунт Yamal Trade</h3><p class="mu">Зарегистрируйся или войди, чтобы использовать свой виртуальный учебный баланс на разных устройствах.</p><input id="authEmail" type="email" autocomplete="email" placeholder="Электронная почта"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Пароль (минимум 6 символов)"><button class="account-action" id="authSignUp">Создать аккаунт</button><button class="account-secondary" id="authSignIn">Войти</button><p class="mu" id="authMessage" aria-live="polite"></p></div>`;return}
- pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml(currentUser.email||'Пользователь')}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div></div><p class="mu" style="margin-top:14px">Баланс загружается из Supabase. Он предназначен только для учебного симулятора.</p><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти</button>`;
+ if(accountPane!=='profile'){pane.innerHTML='<h3>'+({achievements:'Достижения',missions:'Задания',leaderboard:'Рейтинг'}[accountPane]||'Раздел')+'</h3><p class="mu" style="margin-top:10px">Статистика появится по мере использования учебного терминала.</p>';return}
+ if(!currentUser){pane.innerHTML=`<div class="auth-layout"><div class="auth-intro"><span class="eyebrow">TRADE+ ID</span><h3>Твой учебный профиль</h3><p class="mu">Создай аккаунт или войди, чтобы сохранить профиль. Для регистрации используй свою электронную почту.</p><div class="auth-benefit">✓ Сохранение сессии<br>✓ Личный виртуальный баланс<br>✓ История учебных сделок</div></div><div class="account-form"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов"><button class="account-action" id="authSignIn">Войти в аккаунт</button><button class="account-secondary" id="authSignUp">Создать аккаунт</button><button class="text-link" id="authReset">Забыли пароль?</button><p class="mu auth-message" id="authMessage" aria-live="polite"></p><p class="auth-disclaimer">Учётная запись нужна для учебного режима. Пароль обрабатывается Supabase Auth, а не сохраняется в этом HTML.</p></div></div>`;return}
+ pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml(currentUser.email||'Пользователь')}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div></div><p class="mu" style="margin-top:14px">Баланс хранится локально в этом браузере. Для синхронизации между устройствами потребуется настроить серверную таблицу и политики доступа.</p><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
 }
 $('accountPane').addEventListener('click',async e=>{
+ const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
+ if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
  const email=$('authEmail')?.value?.trim(),password=$('authPassword')?.value;
- const msg=$('authMessage');
- if(e.target.id==='authSignUp'||e.target.id==='authSignIn'){
-  if(!email||!password){if(msg)msg.textContent='Введи электронную почту и пароль.';return}
-  const result=e.target.id==='authSignUp'?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});
-  if(result.error){if(msg)msg.textContent=result.error.message;return}
-  if(e.target.id==='authSignUp'&&!result.data.session){if(msg)msg.textContent='Проверь почту и подтверди регистрацию, затем войди.';return}
-  currentUser=result.data.user;await loadServerWallet();renderAccount();return;
- }
- if(e.target.id==='authSignOut'){await supabaseClient.auth.signOut();currentUser=null;serverWallet=10000;st.bal=serverWallet;info();renderAccount()}
+ if(!supabaseClient){authMessage('Сервис авторизации не загрузился. Проверь подключение к CDN и настройки Supabase.',true);return}
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)){authMessage('Введи корректный адрес электронной почты.',true);return}
+ if(action!=='authReset'&&(!password||password.length<6)){authMessage('Пароль должен содержать не менее 6 символов.',true);return}
+ if(authBusy)return;authBusy=true;const btn=e.target.closest('button');btn.disabled=true;btn.textContent='Подождите…';
+ try{
+  let result;
+  if(action==='authSignUp')result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}});
+  else if(action==='authSignIn')result=await supabaseClient.auth.signInWithPassword({email,password});
+  else result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+  if(result.error){authMessage(authErrorMessage(result.error),true);return}
+  if(action==='authSignUp'&&!result.data.session){authMessage('Письмо для подтверждения отправлено на почту. Подтверди адрес, затем войди.');return}
+  if(action==='authReset'){authMessage('Если адрес зарегистрирован, письмо для сброса пароля отправлено.');return}
+  currentUser=result.data.user||result.data.session?.user||null;if(currentUser){await loadServerWallet();renderAccount();saveProfile();toast('Вход выполнен','#a78bfa')}
+ }catch(err){authMessage(authErrorMessage(err),true)}finally{authBusy=false;const current=action==='authSignIn'?'Войти в аккаунт':action==='authSignUp'?'Создать аккаунт':'Отправить письмо';if(btn?.isConnected){btn.disabled=false;btn.textContent=current}}
 });
-supabaseClient.auth.onAuthStateChange((_event,session)=>{
- currentUser=session?.user||null;
- if(currentUser)loadServerWallet();else{serverWallet=10000;st.bal=serverWallet;info()}
- if($('accountModal')?.classList.contains('active'))renderAccount();
-});
+if(supabaseClient){
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  if(currentUser){loadServerWallet().then(()=>{if($('accountModal')?.classList.contains('active'))renderAccount()})}
+  else{serverWallet=10000;st.bal=serverWallet;info()}
+  saveProfile();if($('accountModal')?.classList.contains('active'))renderAccount();
+ });
+ supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser)await loadServerWallet();saveProfile();if($('accountModal')?.classList.contains('active'))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
+}
+
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
 $('accountTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(!b)return;accountPane=b.dataset.pane;renderAccount()};
 $('openAccountFromPanel').onclick=()=>showPage('account');
