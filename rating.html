@@ -386,6 +386,14 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 
 /* SBP deposit preview: demo only */
 .sbp-open-btn{border:1px solid rgba(112,164,255,.35);background:linear-gradient(135deg,#203b63,#182743);color:#eaf2ff;border-radius:11px;padding:10px 13px;font-weight:800;cursor:pointer}.sbp-modal{position:fixed;inset:0;z-index:9999;background:rgba(5,8,18,.78);display:none;align-items:center;justify-content:center;padding:16px}.sbp-modal.show{display:flex}.sbp-box{width:min(430px,100%);background:#151b2b;border:1px solid rgba(140,170,230,.25);border-radius:18px;padding:22px;color:#eef3ff;box-shadow:0 24px 80px #0009}.sbp-box h2{margin:0 0 8px;font-size:21px}.sbp-box p{color:#aebbd2;font-size:13px;line-height:1.5}.sbp-box label{display:block;font-size:12px;color:#b9c5dc;margin:15px 0 6px}.sbp-box input{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #394761;background:#0d1422;color:white;font-size:17px}.sbp-actions{display:flex;gap:9px;margin-top:16px}.sbp-actions button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:800;cursor:pointer}.sbp-primary{background:#83aefb;color:#101a2d}.sbp-secondary{background:#29354a;color:#e5edff}.sbp-notice{margin-top:13px;padding:11px;border-radius:10px;background:#282719;color:#f4df9a;font-size:12px;line-height:1.45}
+
+.sbp-wide{max-width:560px}.sbp-pay-layout{display:flex;gap:20px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.sbp-qr{width:190px;height:190px;flex:0 0 190px;background:repeating-conic-gradient(#101827 0% 25%,#f5f7fb 0% 50%) 0 0/18px 18px;border:10px solid #fff;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden}
+.sbp-qr:before{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 35%,#fff 35% 65%,transparent 65%);opacity:.7}
+.sbp-qr span{position:relative;background:#fff;color:#111827;font-weight:1000;text-align:center;padding:9px 13px;border:2px solid #111827;transform:rotate(-12deg);font-size:15px;line-height:1.2}
+.sbp-qr-pattern{position:absolute;inset:8px;border:3px dashed #111827}
+.sbp-pay-info{flex:1;min-width:190px}.sbp-status{font-size:11px;font-weight:900;letter-spacing:.06em;color:#e8c875}
+.sbp-sum{font-size:30px;font-weight:900;margin:8px 0}.sbp-hint{font-size:12px!important;color:#f0d48a!important}
 </style>
 </head>
 <body data-page="rating">
@@ -948,11 +956,60 @@ syncHeaderAccount();
 A.forEach((a,i)=>loadMarket(i));
 setInterval(tick,1000);
 
-// SBP payment flow preview only. No payment, bank redirect, QR or balance credit is performed.
-(function(){const m=document.getElementById('sbpModal'),o=document.getElementById('sbpOpenBtn'),c=document.getElementById('sbpClose'),g=document.getElementById('sbpContinue'),a=document.getElementById('sbpAmount'),r=document.getElementById('sbpResult');if(!m||!o||!c||!g)return;o.addEventListener('click',()=>{r.textContent='';m.classList.add('show')});c.addEventListener('click',()=>m.classList.remove('show'));m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')});g.addEventListener('click',()=>{const v=Number(a.value);if(!Number.isFinite(v)||v<100||v>100000){r.textContent='Укажи сумму от 100 до 100 000 ₽.';return;}r.innerHTML='<strong>Тестовая заявка создана</strong><br>Сумма: '+v.toLocaleString('ru-RU')+' ₽<br>Способ: СБП<br><br><span style="color:#f4df9a">Платёжный провайдер не подключён. Переход в банк и перевод по номеру телефона недоступны в демо-режиме. Баланс не изменён.</span>';});})();
+// SBP checkout illustration only. The decorative QR is deliberately non-scannable.
+(function(){
+ const m=document.getElementById('sbpModal'),o=document.getElementById('sbpOpenBtn'),
+ c=document.getElementById('sbpClose'),g=document.getElementById('sbpContinue'),
+ a=document.getElementById('sbpAmount'),r=document.getElementById('sbpResult'),
+ first=document.getElementById('sbpAmountStep'),pay=document.getElementById('sbpPayStep'),
+ back=document.getElementById('sbpBack'),closePay=document.getElementById('sbpClosePay'),
+ shown=document.getElementById('sbpShownAmount');
+ if(!m||!o||!c||!g||!first||!pay)return;
+ function reset(){first.hidden=false;pay.hidden=true;}
+ function close(){m.classList.remove('show');reset();}
+ o.addEventListener('click',()=>{reset();m.classList.add('show')});
+ c.addEventListener('click',close);
+ if(closePay)closePay.addEventListener('click',close);
+ if(back)back.addEventListener('click',reset);
+ m.addEventListener('click',e=>{if(e.target===m)close()});
+ g.addEventListener('click',()=>{
+  const v=Number(a.value);
+  if(!Number.isFinite(v)||v<100||v>100000||v%100!==0){
+   alert('Укажи сумму от 100 до 100 000 ₽ с шагом 100 ₽.');return;
+  }
+  shown.textContent=v.toLocaleString('ru-RU')+' ₽';
+  first.hidden=true;pay.hidden=false;
+ });
+})();
 </script>
 
-<div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle"><div class="sbp-box"><h2 id="sbpTitle">Пополнение через СБП</h2><p>Введите сумму, чтобы создать тестовую заявку. Реальный платёжный провайдер пока не подключён.</p><label for="sbpAmount">Сумма пополнения, ₽</label><input id="sbpAmount" type="number" min="100" max="100000" step="100" value="1000"><div class="sbp-notice">ДЕМО: это только макет. Для настоящего СБП нужен официальный платёжный провайдер и его защищённая платёжная ссылка. Переводы на введённый номер телефона не выполняются.</div><div class="sbp-actions"><button class="sbp-secondary" id="sbpClose" type="button">Закрыть</button><button class="sbp-primary" id="sbpContinue" type="button">Продолжить</button></div><p id="sbpResult" aria-live="polite"></p></div></div>
+<div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle">
+ <div class="sbp-box sbp-wide">
+  <h2 id="sbpTitle">Пополнение через СБП</h2>
+  <p>Демонстрация оформления пополнения. Выберите сумму и посмотрите пример платёжного экрана.</p>
+  <section id="sbpAmountStep">
+   <label for="sbpAmount">Сумма пополнения, ₽</label>
+   <input id="sbpAmount" type="number" min="100" max="100000" step="100" value="1000">
+   <div class="sbp-notice">Учебный режим: деньги не списываются, банковское приложение не открывается, баланс не пополняется.</div>
+   <div class="sbp-actions"><button class="sbp-secondary" id="sbpClose" type="button">Закрыть</button><button class="sbp-primary" id="sbpContinue" type="button">Перейти к оплате</button></div>
+  </section>
+  <section id="sbpPayStep" hidden>
+   <div class="sbp-pay-layout">
+    <div class="sbp-qr" aria-label="Декоративная иллюстрация QR-кода, не предназначенная для сканирования">
+     <div class="sbp-qr-pattern"></div><span>ДЕМО<br>НЕ ОПЛАТА</span>
+    </div>
+    <div class="sbp-pay-info">
+     <div class="sbp-status">ОЖИДАНИЕ ОПЛАТЫ · ДЕМО</div>
+     <div class="sbp-sum" id="sbpShownAmount">1 000 ₽</div>
+     <p>Способ оплаты: Система быстрых платежей (СБП)</p>
+     <p>Получатель: Тестовый магазин Trade+</p>
+     <p class="sbp-hint">Это макет платёжной страницы. QR-код декоративный и не сканируется. Реальный перевод не создаётся.</p>
+    </div>
+   </div>
+   <div class="sbp-actions"><button class="sbp-secondary" id="sbpBack" type="button">Назад</button><button class="sbp-primary" id="sbpClosePay" type="button">Закрыть</button></div>
+  </section>
+ </div>
+</div>
 
 <div id="tradeplus-docs-footer" style="padding:18px 12px;text-align:center;border-top:1px solid rgba(160,160,190,.18);font-size:12px;color:#a9abc2"><a href="documents.html#offer">Оферта</a> · <a href="documents.html#terms">Пользовательское соглашение</a> · <a href="documents.html#privacy">Конфиденциальность</a> · <a href="documents.html#demo">Правила учебного режима</a></div></body>
 </html>
