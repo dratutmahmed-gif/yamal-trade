@@ -417,7 +417,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
       <small class="balance-caption">Виртуальные средства</small>
     </button>
     <button type="button" class="balance-card real-card" data-mode="real" id="headerReal">
-      <span class="balance-name">РЕАЛЬНЫЙ <small>ДЕМО-РЕЖИМ</small></span>
+      <span class="balance-name">РЕАЛЬНЫЙ</span>
       <b id="realBal">₽10 000</b>
       <small class="balance-caption">Реальные деньги не используются</small>
     </button>
@@ -436,7 +436,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
       <div class="ct">
         <div class="seg" id="ty"><button data-c="candle">Свечи</button><button data-c="ha">Heikin Ashi</button><button data-c="bar">Бары</button><button data-c="line">Линия</button><button data-c="area">Область</button></div>
         <div class="seg" id="tf"><button data-f="60">1м</button><button data-f="300">5м</button><button data-f="900">15м</button><button data-f="3600">1ч</button></div>
-        <div class="seg" id="ind"><button data-i="sma">SMA</button><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button></div>
+        <div class="seg" id="ind"><button data-i="sma">SMA</button><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button></div>
         <div class="seg"><button id="zo" aria-label="Уменьшить">−</button><button id="zi" aria-label="Увеличить">+</button><button id="fs" aria-label="Во весь экран">⛶</button></div>
       </div>
       <div class="cw"><div class="tb"><b id="an"></b><span id="ap"></span><small id="oh"></small></div><canvas id="cv"></canvas></div>
@@ -661,7 +661,7 @@ function draw(){
   const a=cur(),f=st.tf,ms=f*1000,R=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;
   if(!R.width)return;
   if(cv.width!==Math.round(R.width*dp)||cv.height!==Math.round(R.height*dp)){cv.width=Math.round(R.width*dp);cv.height=Math.round(R.height*dp)}
-  const W=R.width,H=R.height,pw=100,cw=W-pw,top=60,bot=H-22;
+  const W=R.width,H=R.height,pw=100,cw=W-pw,top=60,oscH=55,oscCount=(st.ind.rsi?1:0)+(st.ind.macd?1:0),bot=H-22-oscH*oscCount;
   g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
   const all=cdl(a,f),d=st.ty==='ha'?ha(all):all,lt=lastT(a),span=(st.vis+4)*ms,tR=lt+4*ms-st.off*ms,t0=tR-span;
   const X=t=>(t-t0)/span*cw,vc=d.filter(c=>c.t+ms>=t0&&c.t<=tR),ln=st.ty==='line'||st.ty==='area';
@@ -693,6 +693,20 @@ function draw(){
   if(st.ind.ema)pl(ema(cl,20),'#c084fc');
   if(st.ind.bb){const m=sma(cl,20),s=sd(cl,m,20);pl(m,'#7a8bb5',[4,4]);pl(m.map((v,i)=>v==null?null:v+2*s[i]),'#38bdf8');pl(m.map((v,i)=>v==null?null:v-2*s[i]),'#38bdf8')}
   g.restore();
+  // Отдельные панели осцилляторов RSI и MACD.
+  const calcRSI=(v,n=14)=>v.map((_,i)=>{if(i<n)return null;let up=0,dn=0;for(let j=i-n+1;j<=i;j++){const d=v[j]-v[j-1];if(d>0)up+=d;else dn-=d}return dn===0?100:100-100/(1+up/dn)});
+  const calcMACD=v=>{const e12=ema(v,12),e26=ema(v,26),line=v.map((_,i)=>e12[i]-e26[i]),sig=ema(line,9);return {line,sig,hist:line.map((x,i)=>x-sig[i])}};
+  let oy=bot+22;
+  const drawOsc=(name,values,min,max,color,zeroLines=[])=>{
+    const ph=oscH-8,py=oy;g.fillStyle='rgba(12,20,34,.92)';g.fillRect(0,py,cw,ph);
+    g.strokeStyle='#26344f';g.lineWidth=1;g.strokeRect(0,py,cw,ph);
+    zeroLines.forEach(v=>{const yy=py+ph-(v-min)/(max-min)*ph;g.setLineDash([3,4]);g.beginPath();g.moveTo(0,yy);g.lineTo(cw,yy);g.stroke();g.setLineDash([])});
+    g.beginPath();let started=false;values.forEach((v,i)=>{const c=d[i];if(v==null||!c||c.t+ms<t0||c.t>tR)return;const x=X(c.t+ms/2),y=py+ph-(Math.max(min,Math.min(max,v))-min)/(max-min)*ph;if(started)g.lineTo(x,y);else{g.moveTo(x,y);started=true}});
+    g.strokeStyle=color;g.lineWidth=1.6;g.stroke();g.fillStyle='#aebbd2';g.font='10px Manrope,sans-serif';g.fillText(name,7,py+12);oy+=oscH;
+  };
+  if(st.ind.rsi)drawOsc('RSI 14',calcRSI(cl),0,100,'#d7a4ff',[30,50,70]);
+  if(st.ind.macd){const m=calcMACD(cl);drawOsc('MACD 12·26·9',m.line,-Math.max(...m.line.map(Math.abs),.000001),Math.max(...m.line.map(Math.abs),.000001),'#55c9e8',[0]);}
+
   st.open.forEach(t=>{
     if(t.a!=st.cur)return;
     const y=Y(t.e),w=t.dir>0?last(a)>t.e:last(a)<t.e,c=w?'#2bc275':'#ee4a52',xe=X(t.end),sx=X(t.st);
@@ -960,8 +974,8 @@ setInterval(tick,1000);
  shown=document.getElementById('sbpShownAmount');
  if(!m||!o||!c||!g||!first||!pay)return;
  function reset(){first.hidden=false;pay.hidden=true;}
- function close(){m.classList.remove('show');reset();}
- o.addEventListener('click',()=>{reset();m.classList.add('show')});
+ function close(){m.classList.remove('show');m.setAttribute('aria-hidden','true');reset();}
+ o.addEventListener('click',()=>{reset();m.classList.add('show');m.setAttribute('aria-hidden','false')});
  c.addEventListener('click',close);
  if(closePay)closePay.addEventListener('click',close);
  if(back)back.addEventListener('click',reset);
@@ -980,7 +994,7 @@ setInterval(tick,1000);
 <div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle">
  <div class="sbp-box sbp-wide">
   <h2 id="sbpTitle">Пополнение через СБП</h2>
-  <p>Демонстрация оформления пополнения. Выберите сумму и посмотрите пример платёжного экрана.</p>
+  <p>Тестовое пополнение виртуального баланса. Выберите сумму, чтобы открыть экран имитации оплаты.</p>
   <section id="sbpAmountStep">
    <label for="sbpAmount">Сумма пополнения, ₽</label>
    <input id="sbpAmount" type="number" min="100" max="100000" step="100" value="1000">
@@ -989,15 +1003,13 @@ setInterval(tick,1000);
   </section>
   <section id="sbpPayStep" hidden>
    <div class="sbp-pay-layout">
-    <div class="sbp-qr" aria-label="Декоративная иллюстрация QR-кода, не предназначенная для сканирования">
-     <div class="sbp-qr-pattern"></div><span>ДЕМО<br>НЕ ОПЛАТА</span>
-    </div>
+    <div class="sbp-qr" aria-label="QR-код с сообщением о статусе оплаты"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARoAAAEaAQAAAADmyKUXAAACyUlEQVR4nO2aTa7bMAyEPz0ZyFK+QY4i36BHKnoz+ii5gbwMQGO6oJx21xY14KfgGYFhxLMgwZ8ZUk7ij9f68WcMfIG+QCeD1pRSmtnndQK2FPd9XveUUkqX2HQiSJLDrQHrRHWg2O2xUCTZNTadB9pTAva5PudKsZSWfeZ5F6xpvsims0F6LBMrW4L19ljyI11v0/+CptdTAm3ffEMwUaFeZdN5ICST5MXU8GJeLDcokuRFkkn2GQ3/a1BKaYL9bvHX827Ous8rW0ppucamc0DouHKrAEW5kRv+69XQsVvZljSvsFLkrPtdFE3Fpm25yqaTQL3uJOWGWn0FMcKXh6+7GlrFi6W7TawOudXn3bJsn6+x6SQQEawsc3rIJDk1N7KUWx05dkhBAUZ3zboAK1KDMnRmIlmWqdWIHcVyq1DDr8F7JuquIUmNfLjp4NQ8vncOWVLDwYs5NaRLlsHodSe16kVejPIbO0hOSLKhvTMvyq2qkSWo8Qy1x3Rw76B6CR8PEm84NX6je+fFcqteggVqbjUyk2LjZ6aimaghKWg94ijZ+Gyu3Miy6JYx3MXdyxvwnY76UkyvaoR6CRkzuHcWM/hvCRm0Tm5Vb5CZQW193ukTa2Ts+GxuESAvUqsUyw0vFjQxvooWhFYRRcArUYHB+e4DkH7cHmkC3xY1bo+F7XunvKtsOgfUeyalc3fQQc9Sqr8Dm1e1qq6+yOrS5TXJfkbD/2UCOqYD86P0vL8auu7o/b/VmFVjFMpBC62+AyPIADWORYoOUmB8rdLpO8solo+htSux4feZcfZa97kCzziBZXXYZ8bfZ77OgGKrSVfRvMcEZA5+pGK4GT2T4TftL+8MoKgLsN42bfDzu1+xi4QMwakGRVA1ds/8gFiFQbF9ZmLNj7TPsRYjzfUam84BxU4MerlZloIaQoMNPr2mr+/EvkCfEvQTC0fov8SgamwAAAAASUVORK5CYII=" alt="Оплата ещё не произведена. Ожидайте подтверждения" style="width:100%;height:100%;object-fit:contain;display:block"></div>
     <div class="sbp-pay-info">
-     <div class="sbp-status">ОЖИДАНИЕ ОПЛАТЫ · ДЕМО</div>
+     <div class="sbp-status">ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ</div>
      <div class="sbp-sum" id="sbpShownAmount">1 000 ₽</div>
      <p>Способ оплаты: Система быстрых платежей (СБП)</p>
      <p>Получатель: Тестовый магазин Trade+</p>
-     <p class="sbp-hint">Это макет платёжной страницы. QR-код декоративный и не сканируется. Реальный перевод не создаётся.</p>
+     <p class="sbp-hint">Это тестовый экран. При сканировании QR-кода на телефоне появится сообщение: «Оплата ещё не произведена. Ожидайте подтверждения». Реальный перевод не создаётся.</p>
     </div>
    </div>
    <div class="sbp-actions"><button class="sbp-secondary" id="sbpBack" type="button">Назад</button><button class="sbp-primary" id="sbpClosePay" type="button">Закрыть</button></div>
