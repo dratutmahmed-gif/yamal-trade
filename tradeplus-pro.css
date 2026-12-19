@@ -1,0 +1,123 @@
+/* Trade+ Visual System — restrained winter fintech interface */
+:root{
+  --tp-bg:#0b1220;--tp-panel:#111c2d;--tp-panel-2:#172438;--tp-line:#26374d;
+  --tp-text:#e8eef6;--tp-muted:#91a1b5;--tp-accent:#d9b86c;--tp-blue:#8fc9e8;
+  --tp-green:#35b887;--tp-red:#e36b73;
+}
+html{background:var(--tp-bg);scroll-behavior:smooth}
+body{background:var(--tp-bg)!important;color:var(--tp-text)!important;font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.005em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% -25%,rgba(81,132,165,.13),transparent 58%)}
+header{background:rgba(15,27,43,.96)!important;border-bottom:1px solid var(--tp-line)!important;box-shadow:0 8px 26px rgba(0,0,0,.14);backdrop-filter:blur(16px)}
+.logo{letter-spacing:-.035em}
+.logo small,.brand-plus{color:var(--tp-accent)!important}
+.demo,.practice-pill{background:rgba(143,201,232,.10)!important;border:1px solid rgba(143,201,232,.2)!important;color:#b9dced!important}
+.primary-nav{gap:5px}
+.nav-link{border:1px solid transparent;border-radius:9px;padding:8px 10px;color:#aab8c9;text-decoration:none;transition:background .16s,border-color .16s,color .16s}
+.nav-link:hover,.nav-link.active{background:var(--tp-panel-2);border-color:var(--tp-line);color:var(--tp-text)}
+.card,.account-card,.account-modal,.sbp-box,.panel,.hero,.doc{background:var(--tp-panel)!important;border:1px solid var(--tp-line)!important;box-shadow:0 12px 32px rgba(0,0,0,.13)}
+.card,.account-card,.panel,.hero,.doc{border-radius:14px!important}
+.btn:not(.g),.account-action,.sbp-primary{background:var(--tp-accent)!important;color:#17202c!important;box-shadow:none!important;border:1px solid #e4c981!important}
+.btn.g,.profile-btn,.account-secondary,.sbp-secondary{background:var(--tp-panel-2)!important;border:1px solid var(--tp-line)!important;color:var(--tp-text)!important}
+button{transition:background-color .16s,border-color .16s,transform .12s,filter .16s}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--tp-blue)!important;outline-offset:2px}
+input,textarea,select{background:#0d1726!important;border:1px solid var(--tp-line)!important;color:var(--tp-text)!important;border-radius:9px}
+input::placeholder,textarea::placeholder{color:#71839a}
+.assets h3,.lbl,.account-card small,.eyebrow{color:var(--tp-muted)!important;letter-spacing:.045em}
+.as:hover,.as.on{background:var(--tp-panel-2)!important}
+.as.on{box-shadow:inset 3px 0 var(--tp-accent)!important}
+.seg,.amt,.profit,.balance-card,.selected-market{background:var(--tp-panel-2)!important;border-color:var(--tp-line)!important}
+.seg button.on,.tabs button.on,.modal-tabs button.active{background:#22344a!important;color:var(--tp-accent)!important}
+.dur button.on{border-color:var(--tp-accent)!important;color:var(--tp-accent)!important}
+.balance-card{border:1px solid var(--tp-line)!important;border-radius:11px!important}
+.balance-card b{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.beta-card{border-top:2px solid #8fc9e8!important}.real-card{border-top:2px solid #d9b86c!important}
+.holiday-banner{background:#101d2c!important;border-bottom:1px solid var(--tp-line)!important;color:#b9c9d8!important;letter-spacing:.025em}
+.holiday-banner span{color:var(--tp-accent)!important}
+#snowfall{opacity:.34!important}
+#toast{background:#18283b!important;border:1px solid #38516b!important;box-shadow:0 12px 35px #0006}
+.go .u{background:var(--tp-green)!important}.go .d{background:var(--tp-red)!important}
+.up{color:var(--tp-green)!important}.dn{color:var(--tp-red)!important}
+.sbp-modal{backdrop-filter:blur(10px)}
+.sbp-box{border-radius:16px!important}
+.sbp-notice,.sbp-hint{background:rgba(143,201,232,.08)!important;border:1px solid rgba(143,201,232,.18)!important;color:#b8cbdc!important;border-radius:10px;padding:11px}
+.sbp-status{color:var(--tp-accent)!important}
+#tradeplus-docs-footer{color:var(--tp-muted)!important;border-color:var(--tp-line)!important}
+#tradeplus-docs-footer a,a{color:#9bcde8}
+/* Community and documentation pages */
+.wrap{max-width:1180px!important}
+.community-header,.wrap h1{letter-spacing:-.035em}
+.nav a{padding:8px 11px;border:1px solid transparent;border-radius:9px;color:#aab8c9}
+.nav a:hover{background:var(--tp-panel-2);border-color:var(--tp-line)}
+.tabs button,.send,.action{border-radius:9px!important}
+.tabs button{background:var(--tp-panel-2)!important;border:1px solid var(--tp-line)!important;color:#aab8c9!important}
+.tabs button.active,.send,.action{background:var(--tp-accent)!important;color:#17202c!important}
+.msg,.player,.ticket,.reply{background:var(--tp-panel-2)!important;border:1px solid var(--tp-line)!important;border-radius:11px!important}
+.doc,.hero{background:var(--tp-panel)!important}
+.tag{background:rgba(143,201,232,.09)!important;border-color:rgba(143,201,232,.2)!important;color:#b9dced!important}
+.warning{background:rgba(217,184,108,.09)!important;border-left-color:var(--tp-accent)!important;color:#e8d8ae!important}
+footer{border-color:var(--tp-line)!important;color:var(--tp-muted)!important}
+@media(max-width:900px){header{gap:8px}.primary-nav{order:5;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav-link{white-space:nowrap}.balance-pair{max-width:100%}}
+@media(max-width:600px){.demo{font-size:9px}.holiday-banner{font-size:10px}.balance-card{min-width:0}.account-grid{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* TRADE+ PROFESSIONAL TERMINAL REFRESH — v2 */
+:root{
+ --tp-bg:#080d18;--tp-panel:#101827;--tp-panel-2:#151f30;--tp-line:#243248;
+ --tp-text:#edf3fb;--tp-muted:#91a0b5;--tp-accent:#e8bd68;--tp-blue:#72b9ed;
+ --tp-green:#36c995;--tp-red:#ef727b;--tp-radius:15px;
+}
+html{background:var(--tp-bg)!important;color-scheme:dark}
+body{background:linear-gradient(180deg,#0b1423 0%,#080d18 420px)!important;color:var(--tp-text)!important;font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body:before{background:radial-gradient(ellipse at 50% -20%,rgba(64,117,166,.18),transparent 55%),radial-gradient(ellipse at 100% 20%,rgba(203,160,79,.055),transparent 35%)!important}
+header{background:rgba(10,17,29,.92)!important;border-bottom:1px solid rgba(135,163,195,.16)!important;box-shadow:0 10px 34px rgba(0,0,0,.24)!important;backdrop-filter:blur(20px)!important}
+.logo{font-weight:850!important;letter-spacing:-.055em!important}
+.primary-nav{gap:4px!important}
+.nav-link{padding:9px 12px!important;border-radius:10px!important;font-weight:650!important;font-size:12px!important;color:#9eacc0!important}
+.nav-link:hover,.nav-link.active{background:#18263a!important;border-color:#2b405b!important;color:#f1f5fa!important}
+.main,.wrap{max-width:1480px!important}
+.card,.account-card,.account-modal,.sbp-box,.panel,.hero,.doc,.chartbox,.trades,.assets,.center,.terminal-heading{background:linear-gradient(160deg,rgba(20,31,48,.98),rgba(13,22,36,.98))!important;border:1px solid rgba(130,157,190,.16)!important;box-shadow:0 16px 42px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025)!important}
+.card,.account-card,.panel,.hero,.doc,.chartbox,.trades,.assets,.center{border-radius:15px!important}
+.balance-card{background:linear-gradient(145deg,#17263b,#111b2b)!important;border:1px solid rgba(143,171,204,.18)!important;border-radius:13px!important;box-shadow:0 10px 28px rgba(0,0,0,.16)!important}
+.balance-card b,.bal b,.account-card strong,.amt strong{font-variant-numeric:tabular-nums!important;letter-spacing:-.04em!important}
+.beta-card{border-top:2px solid #6db8e8!important}.real-card{border-top:2px solid #dfb55f!important}
+.btn:not(.g),.account-action,.sbp-primary,.send,.action{background:linear-gradient(135deg,#f0cc83,#d9aa50)!important;color:#151c27!important;border:1px solid #f4d99e!important;border-radius:10px!important;font-weight:800!important;box-shadow:0 5px 16px rgba(208,162,78,.12)!important}
+.btn.g,.profile-btn,.account-secondary,.sbp-secondary{background:#172438!important;border:1px solid #2a3b54!important;color:#e4edf7!important;border-radius:10px!important}
+button{font-weight:650;transition:transform .16s ease,filter .16s ease,background .16s ease!important}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--tp-blue)!important;outline-offset:3px!important}
+input,textarea,select{background:#0b1422!important;border:1px solid #2a3b52!important;color:#edf3fb!important;border-radius:10px!important;min-height:40px}
+input::placeholder,textarea::placeholder{color:#71839a!important}
+.assets h3,.lbl,.account-card small,.eyebrow,.muted,.mu{color:var(--tp-muted)!important}
+.as{border-radius:9px!important;transition:background .15s ease!important}
+.as:hover,.as.on{background:#1b2b41!important}
+.as.on{box-shadow:inset 3px 0 #e8bd68!important}
+.seg,.amt,.profit,.selected-market{background:#121f31!important;border-color:#2a3b52!important;border-radius:10px!important}
+.seg button.on,.tabs button.on,.modal-tabs button.active{background:#233750!important;color:#f0c978!important;border-radius:8px!important}
+.dur button.on{border-color:#e8bd68!important;color:#f0c978!important;background:rgba(232,189,104,.08)!important}
+.practice-pill,.demo{background:rgba(105,180,224,.09)!important;border:1px solid rgba(105,180,224,.2)!important;color:#9bd5f4!important;border-radius:30px!important}
+.holiday-banner{background:#111c2c!important;border-bottom:1px solid #273950!important;color:#b8c8d9!important}
+.holiday-banner span{color:#efc879!important}
+#toast{background:#17263a!important;border:1px solid #38516d!important;box-shadow:0 14px 40px #0008!important;border-radius:12px!important}
+.go .u{background:var(--tp-green)!important}.go .d{background:var(--tp-red)!important}
+.up{color:var(--tp-green)!important}.dn{color:var(--tp-red)!important}
+.sbp-modal,.account-modal{backdrop-filter:blur(14px)!important}
+.sbp-box{border-radius:18px!important}
+.sbp-notice,.sbp-hint{background:rgba(105,180,224,.08)!important;border:1px solid rgba(105,180,224,.18)!important;color:#bdd2e5!important;border-radius:11px!important;padding:12px!important}
+.sbp-status{color:#e8bd68!important}
+.admin-table{border-collapse:separate!important;border-spacing:0 7px!important}
+.admin-table th{color:#9eacc0!important;font-size:11px!important;text-transform:uppercase;letter-spacing:.07em}
+.admin-table td{background:#111d2d!important;border-top:1px solid #273950!important;border-bottom:1px solid #273950!important;padding:10px!important}
+.admin-table td:first-child{border-left:1px solid #273950!important;border-radius:9px 0 0 9px!important}
+.admin-table td:last-child{border-right:1px solid #273950!important;border-radius:0 9px 9px 0!important}
+.msg,.player,.ticket,.reply{background:#121f31!important;border:1px solid #293b53!important;border-radius:12px!important}
+.tag{background:rgba(105,180,224,.09)!important;border-color:rgba(105,180,224,.2)!important;color:#b9ddf3!important}
+.warning{background:rgba(232,189,104,.09)!important;border-left-color:#e8bd68!important;color:#e8d8ae!important}
+footer,#tradeplus-docs-footer{border-color:#26364b!important;color:#8292a8!important}
+a{color:#91c9ef!important}
+#snowfall{opacity:.18!important;pointer-events:none!important}
+@media(min-width:1200px){.main{gap:14px!important}.chartbox{min-height:500px}}
+@media(max-width:900px){header{gap:8px!important}.primary-nav{order:8;width:100%;overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:3px}.nav-link{white-space:nowrap!important}.balance-pair{max-width:100%}}
+@media(max-width:600px){.main{padding:9px!important;gap:10px!important}.primary-nav{justify-content:flex-start!important}.nav-link{flex:0 0 auto!important;padding:9px 11px!important}.chartbox{height:390px!important}.account-grid{gap:9px!important}.account-card{padding:13px!important}.account-card strong{font-size:17px!important}.admin-table{font-size:11px!important}.sbp-box{width:calc(100% - 20px)!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

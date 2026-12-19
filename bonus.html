@@ -423,7 +423,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
       <small class="balance-caption">Реальные деньги не используются</small>
     </button>
   </div>
-  <button type="button" class="sbp-open-btn" id="sbpOpenBtn">＋ Пополнить · СБП</button>
+  <button type="button" class="sbp-open-btn" id="sbpOpenBtn">＋ Демо-пополнение</button>
   <div class="bal" style="display:none"><span>Активный виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
   
@@ -940,7 +940,7 @@ function syncHeaderAccount(){
   const beta=document.getElementById('betaBal'),real=document.getElementById('realBal');
   if(beta)beta.textContent=money(st.betaBalance);
   if(real)real.textContent=money(st.realDemoBalance);
-  const pill=document.querySelector('.practice-pill');if(pill)pill.textContent=st.accountMode==='real'?'● REAL MODE · DEMO':'● BETA · DEMO';
+  const pill=document.querySelector('.practice-pill');if(pill)pill.textContent=st.accountMode==='real'?'● REAL DEMO':'● BETA · DEMO';
 }
 function switchTradeAccount(mode){
   if(mode!=='beta'&&mode!=='real')return;
@@ -1064,13 +1064,13 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 <div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle">
  <div class="sbp-box sbp-wide">
-  <h2 id="sbpTitle">Пополнение через СБП</h2>
-  <p>Тестовое пополнение виртуального баланса. Выберите сумму, чтобы открыть экран имитации оплаты.</p>
+  <h2 id="sbpTitle">Демо-пополнение</h2>
+  <p>Демонстрация интерфейса пополнения. Никакой платёж не создаётся, средства не списываются и виртуальный баланс не меняется.</p>
   <section id="sbpAmountStep">
    <label for="sbpAmount">Сумма пополнения, ₽</label>
    <input id="sbpAmount" type="number" min="100" max="100000" step="100" value="1000">
-   <div class="sbp-notice">Учебный режим: деньги не списываются, банковское приложение не открывается, баланс не пополняется.</div>
-   <div class="sbp-actions"><button class="sbp-secondary" id="sbpClose" type="button">Закрыть</button><button class="sbp-primary" id="sbpContinue" type="button">Перейти к оплате</button></div>
+   <div class="sbp-notice">ТОЛЬКО ДЕМО: QR-код не платёжный. Банк не открывается, деньги не списываются, баланс не меняется.</div>
+   <div class="sbp-actions"><button class="sbp-secondary" id="sbpClose" type="button">Закрыть</button><button class="sbp-primary" id="sbpContinue" type="button">Открыть демо-экран</button></div>
   </section>
   <section id="sbpPayStep" hidden>
    <div class="sbp-pay-layout">
@@ -1078,8 +1078,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     <div class="sbp-pay-info">
      <div class="sbp-status">ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ</div>
      <div class="sbp-sum" id="sbpShownAmount">1 000 ₽</div>
-     <p>Способ оплаты: Система быстрых платежей (СБП)</p>
-     <p>Получатель: Тестовый магазин Trade+</p>
+     <p>Демо-сценарий: банковский перевод не создаётся</p>
+     <p>Получатель: демонстрационные данные</p>
      <p class="sbp-hint">Это тестовый экран. При сканировании QR-кода на телефоне появится сообщение: «Оплата ещё не произведена. Ожидайте подтверждения». Реальный перевод не создаётся.</p>
     </div>
    </div>
