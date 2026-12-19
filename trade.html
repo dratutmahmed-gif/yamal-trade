@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Trade+ — Учебный торговый терминал</title>
-<meta name="claude:search" content="Trade+ — учебный торговый терминал с реальными рыночными котировками и виртуальным портфелем.">
+<title>Trade+ | Торговый терминал</title>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -395,6 +395,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 .sbp-pay-info{flex:1;min-width:190px}.sbp-status{font-size:11px;font-weight:900;letter-spacing:.06em;color:#e8c875}
 .sbp-sum{font-size:30px;font-weight:900;margin:8px 0}.sbp-hint{font-size:12px!important;color:#f0d48a!important}
 </style>
+<link rel="stylesheet" href="tradeplus-pro.css">
 </head>
 <body data-page="trade">
 
@@ -422,7 +423,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
       <small class="balance-caption">Реальные деньги не используются</small>
     </button>
   </div>
-  <a class="sbp-open-btn" id="sbpOpenBtn" href="sbp.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">＋ Пополнить · СБП</a>
+  <button type="button" class="sbp-open-btn" id="sbpOpenBtn">＋ Пополнить · СБП</button>
   <div class="bal" style="display:none"><span>Активный виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
   
@@ -644,12 +645,7 @@ function settle(){
   st.open=st.open.filter(t=>{
     if(now<t.end)return true;
     const a=A[t.a],p=priceAt(a,t.end);let r;
-    const prank=window.tradePlusPrankSettings;
-    if(prank&&prank.enabled){
-      const win=Math.random()*100<Number(prank.win);
-      if(win){r=Math.round(t.x*t.pay)/100;st.bal+=t.x+r}
-      else{r=-t.x}
-    }else if(p===t.e){r=0;st.bal+=t.x}
+    if(p===t.e){r=0;st.bal+=t.x}
     else if(t.dir>0?p>t.e:p<t.e){r=Math.round(t.x*t.pay)/100;st.bal+=t.x+r}
     else r=-t.x;
     st.bal=Math.round(st.bal*100)/100;
@@ -976,7 +972,7 @@ A.forEach((a,i)=>loadMarket(i));
 setInterval(tick,1000);
 
 // SBP checkout illustration only. The decorative QR is deliberately non-scannable.
-(function(){
+document.addEventListener("DOMContentLoaded",()=>{
  const m=document.getElementById('sbpModal'),o=document.getElementById('sbpOpenBtn'),
  c=document.getElementById('sbpClose'),g=document.getElementById('sbpContinue'),
  a=document.getElementById('sbpAmount'),r=document.getElementById('sbpResult'),
@@ -999,7 +995,7 @@ setInterval(tick,1000);
   shown.textContent=v.toLocaleString('ru-RU')+' ₽';
   first.hidden=true;pay.hidden=false;
  });
-})();
+});
 </script>
 
 <div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle">
@@ -1028,44 +1024,5 @@ setInterval(tick,1000);
  </div>
 </div>
 
-<div id="tradeplus-docs-footer" style="padding:18px 12px;text-align:center;border-top:1px solid rgba(160,160,190,.18);font-size:12px;color:#a9abc2"><a href="documents.html#offer">Оферта</a> · <a href="documents.html#terms">Пользовательское соглашение</a> · <a href="documents.html#privacy">Конфиденциальность</a> · <a href="documents.html#demo">Правила учебного режима</a></div>
-<style id="tp-prank-style">
-#tpPrankPanel{position:fixed;right:16px;bottom:16px;z-index:99999;width:min(310px,calc(100vw - 32px));background:#101b2e;border:1px solid #405578;border-radius:16px;padding:15px;color:#edf3ff;box-shadow:0 16px 50px #0009;font:13px/1.45 system-ui,sans-serif}
-#tpPrankPanel .tp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-#tpPrankPanel strong{font-size:14px}#tpPrankPanel .tp-demo{font-size:10px;color:#ffd27a;border:1px solid #765b31;border-radius:20px;padding:2px 7px}
-#tpPrankPanel label{display:flex;justify-content:space-between;margin:10px 0 4px;color:#cbd8ef}
-#tpPrankPanel input[type=range]{width:100%;accent-color:#6e9aff}
-#tpPrankPanel .tp-note{font-size:11px;color:#9eacc4;margin-top:8px}
-#tpPrankPanel .tp-toggle{width:100%;border:0;border-radius:10px;padding:9px 12px;background:#334968;color:white;font-weight:800;cursor:pointer;margin-top:9px}
-#tpPrankPanel .tp-toggle.on{background:#187b5a}
-#tpPrankPanel .tp-status{font-size:11px;margin-top:8px;color:#9de3c5}
-</style>
-
-<aside id="tpPrankPanel" aria-label="Настройки вероятности в демо-режиме">
- <div class="tp-head"><strong>🎭 Режим розыгрыша</strong><span class="tp-demo">ТОЛЬКО ДЕМО</span></div>
- <label for="tpWin">Шанс победы <b id="tpWinVal">50%</b></label>
- <input id="tpWin" type="range" min="0" max="100" step="1" value="50">
- <label for="tpLoss">Шанс проигрыша <b id="tpLossVal">50%</b></label>
- <input id="tpLoss" type="range" min="0" max="100" step="1" value="50">
- <button class="tp-toggle" id="tpPrankToggle" type="button" aria-pressed="false">Включить настройки</button>
- <div class="tp-status" id="tpPrankStatus">Обычный исход по движению рынка.</div>
- <div class="tp-note">При включении результат сделки в симуляторе определяется выбранными шансами, а не движением котировки. Не влияет на реальные деньги или внешние сервисы.</div>
-</aside>
-<script id="tpPrankScript">
-(()=> {
- const win=document.getElementById('tpWin'),loss=document.getElementById('tpLoss');
- const winVal=document.getElementById('tpWinVal'),lossVal=document.getElementById('tpLossVal');
- const toggle=document.getElementById('tpPrankToggle'),status=document.getElementById('tpPrankStatus');
- if(!win||!loss||!toggle)return;
- const cfg=window.tradePlusPrankSettings=window.tradePlusPrankSettings||{enabled:false,win:50,loss:50};
- let syncing=false;
- function paint(){winVal.textContent=win.value+'%';lossVal.textContent=loss.value+'%';toggle.classList.toggle('on',cfg.enabled);toggle.textContent=cfg.enabled?'Выключить настройки':'Включить настройки';toggle.setAttribute('aria-pressed',String(cfg.enabled));status.textContent=cfg.enabled?'Настройки активны: результат выбирается случайно по этим шансам.':'Обычный исход по движению рынка.';}
- function setWin(v){v=Math.max(0,Math.min(100,Math.round(Number(v))));win.value=v;loss.value=100-v;cfg.win=v;cfg.loss=100-v;paint();}
- win.addEventListener('input',()=>setWin(win.value));
- loss.addEventListener('input',()=>setWin(100-Number(loss.value)));
- toggle.addEventListener('click',()=>{cfg.enabled=!cfg.enabled;paint();});
- setWin(50);cfg.enabled=false;paint();
-})();
-</script>
-</body>
+<div id="tradeplus-docs-footer" style="padding:18px 12px;text-align:center;border-top:1px solid rgba(160,160,190,.18);font-size:12px;color:#a9abc2"><a href="documents.html#offer">Оферта</a> · <a href="documents.html#terms">Пользовательское соглашение</a> · <a href="documents.html#privacy">Конфиденциальность</a> · <a href="documents.html#demo">Правила учебного режима</a></div></body>
 </html>
