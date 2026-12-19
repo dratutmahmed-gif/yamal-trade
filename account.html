@@ -364,22 +364,6 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 </head>
 <body data-page="account">
 
-<div id="welcomeScreen" class="welcome-screen" style="display:none">
-  <div class="welcome-card">
-    <div class="welcome-snow">❄ ✦ ❄</div>
-    <div class="welcome-logo">TRADE<span>+</span></div>
-    <div class="welcome-tag">НОВОГОДНИЙ СЕЗОН</div>
-    <div class="welcome-divider"></div>
-    <div class="welcome-credit-label">РАЗРАБОТЧИКИ</div>
-    <div class="welcome-name">Серега Ланцев</div>
-    <div class="welcome-credit-label sponsor-label">СПОНСОР ПРОЕКТА</div>
-    <div class="welcome-name">Алексей Ланцев</div>
-    <div class="welcome-divider"></div>
-    <button id="welcomeEnter" class="welcome-enter">ВОЙТИ НА ПЛАТФОРМУ <span>→</span></button>
-    <div class="welcome-foot">Желаем удачи и отличного настроения!</div>
-  </div>
-</div>
-
 <header>
   <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="tpGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bda2ff"/><stop offset="1" stop-color="#7547e8"/></linearGradient></defs><rect width="36" height="36" rx="11" fill="url(#tpGrad)"/><path d="M7 24l7-8 5 4 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="8" r="2" fill="#fff"/></svg>Trade<span class="brand-plus">+</span></div>
   <span class="demo">УЧЕБНЫЙ СИМУЛЯТОР · ВИРТУАЛЬНЫЕ СРЕДСТВА</span>
@@ -478,17 +462,6 @@ function VescapeHtml(value) {
 }
 // Совместимость с местами, где используется имя escapeHtml.
 function escapeHtml(value) { return VescapeHtml(value); }
-
-(function(){
-  const screen=document.getElementById('welcomeScreen');
-  const enter=document.getElementById('welcomeEnter');
-  if(enter && screen) enter.addEventListener('click',()=>{
-    screen.style.transition='opacity .35s ease, transform .35s ease';
-    screen.style.opacity='0';
-    screen.style.transform='scale(1.02)';
-    setTimeout(()=>screen.remove(),360);
-  });
-})();
 /* Decorative snowfall only; it does not affect charts or trading simulation. */
 (function makeSnow(){
   const layer=document.getElementById('snowfall');
