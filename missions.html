@@ -369,6 +369,23 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 .account-switch-note{font-size:9px;color:var(--mu);text-align:center;margin-top:3px}
 @media(max-width:650px){.account-switch{order:4;width:100%;justify-content:center}.account-switch button{flex:1}.bal{order:3}}
 
+
+/* Separate visible demo and real-mode balance cards */
+.balance-pair{display:flex;align-items:stretch;gap:8px}
+.balance-card{min-width:145px;display:flex;flex-direction:column;gap:4px;text-align:left;padding:9px 12px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:linear-gradient(145deg,#21183a,#151024);color:#e8e2ff;cursor:pointer;font:inherit;transition:.18s}
+.balance-card .balance-name{font-size:10px;font-weight:900;letter-spacing:.1em}
+.balance-card .balance-name small{display:block;font-size:8px;opacity:.72;letter-spacing:.06em;margin-top:2px}
+.balance-card b{font-size:17px;font-variant-numeric:tabular-nums;color:#e1d5ff}
+.balance-card .balance-caption{font-size:8px;color:#a9a0c4}
+.balance-card.real-card{border-color:rgba(52,190,145,.22);background:linear-gradient(145deg,#122f2a,#101e20)}
+.balance-card.real-card b{color:#9ce7cb}
+.balance-card.active{outline:2px solid #a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+.balance-card.real-card.active{outline-color:#35bd91}
+@media(max-width:650px){.balance-pair{order:3;width:100%}.balance-card{min-width:0;flex:1;padding:8px}.balance-card b{font-size:15px}.balance-card .balance-caption{font-size:7px}}
+
+
+/* SBP deposit preview: demo only */
+.sbp-open-btn{border:1px solid rgba(112,164,255,.35);background:linear-gradient(135deg,#203b63,#182743);color:#eaf2ff;border-radius:11px;padding:10px 13px;font-weight:800;cursor:pointer}.sbp-modal{position:fixed;inset:0;z-index:9999;background:rgba(5,8,18,.78);display:none;align-items:center;justify-content:center;padding:16px}.sbp-modal.show{display:flex}.sbp-box{width:min(430px,100%);background:#151b2b;border:1px solid rgba(140,170,230,.25);border-radius:18px;padding:22px;color:#eef3ff;box-shadow:0 24px 80px #0009}.sbp-box h2{margin:0 0 8px;font-size:21px}.sbp-box p{color:#aebbd2;font-size:13px;line-height:1.5}.sbp-box label{display:block;font-size:12px;color:#b9c5dc;margin:15px 0 6px}.sbp-box input{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #394761;background:#0d1422;color:white;font-size:17px}.sbp-actions{display:flex;gap:9px;margin-top:16px}.sbp-actions button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:800;cursor:pointer}.sbp-primary{background:#83aefb;color:#101a2d}.sbp-secondary{background:#29354a;color:#e5edff}.sbp-notice{margin-top:13px;padding:11px;border-radius:10px;background:#282719;color:#f4df9a;font-size:12px;line-height:1.45}
 </style>
 </head>
 <body data-page="missions">
@@ -385,15 +402,20 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
     <a class="nav-link" href="community.html">☻ Сообщество</a>
   </nav>
 
-  <div class="account-switch-wrap">
-    <div class="account-switch" role="group" aria-label="Выбор учебного счёта">
-      <button type="button" data-mode="beta" id="headerBeta">БЕТА</button>
-      <button type="button" data-mode="real" id="headerReal">РЕАЛЬНЫЙ · ДЕМО</button>
-    </div>
-    <div class="account-switch-note">Оба режима используют виртуальные средства</div>
+  <div class="balance-pair" aria-label="Счета и балансы">
+    <button type="button" class="balance-card beta-card" data-mode="beta" id="headerBeta">
+      <span class="balance-name">БЕТА <small>ДЕМО</small></span>
+      <b id="betaBal">₽15 000</b>
+      <small class="balance-caption">Виртуальные средства</small>
+    </button>
+    <button type="button" class="balance-card real-card" data-mode="real" id="headerReal">
+      <span class="balance-name">РЕАЛЬНЫЙ <small>ДЕМО-РЕЖИМ</small></span>
+      <b id="realBal">₽10 000</b>
+      <small class="balance-caption">Реальные деньги не используются</small>
+    </button>
   </div>
-  <div class="sp"></div>
-  <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
+  <button type="button" class="sbp-open-btn" id="sbpOpenBtn">＋ Пополнить · СБП</button>
+  <div class="bal" style="display:none"><span>Активный виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
   
   
@@ -518,10 +540,11 @@ const DEMO_RUB_RATE=90; // фиксированный учебный коэфф�
 A.forEach(a=>{a.t=[];a.realCandles=[];a.lastPrice=0;a.lastUpdate=0;a.loaded=false});
 let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
 let currentUser=null;
-let st={bal:15000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
-try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.open=Array.isArray(r.open)?r.open:[];st.id=Number(r.id)||1;['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
+let st={bal:15000,betaBalance:15000,realDemoBalance:10000,betaHist:[],realDemoHist:[],betaOpen:[],realDemoOpen:[],accountMode:'beta',open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
+try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.accountMode=r.accountMode==='real'?'real':'beta';st.betaBalance=Math.max(0,Number(r.betaBalance??r.bal??15000)*migrated);st.realDemoBalance=Math.max(0,Number(r.realDemoBalance??10000));st.betaHist=Array.isArray(r.betaHist)?r.betaHist:(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.realDemoHist=Array.isArray(r.realDemoHist)?r.realDemoHist:[];st.betaOpen=Array.isArray(r.betaOpen)?r.betaOpen:(Array.isArray(r.open)?r.open:[]);st.realDemoOpen=Array.isArray(r.realDemoOpen)?r.realDemoOpen:[];st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;st.hist=st.accountMode==='real'?st.realDemoHist:st.betaHist;st.open=st.accountMode==='real'?st.realDemoOpen:st.betaOpen;st.id=Number(r.id)||1;['ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
 if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
-const serializePlayerState=()=>({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0});
+const syncActiveAccount=()=>{if(st.accountMode==='real'){st.realDemoBalance=Number(st.bal)||0;st.realDemoHist=st.hist;st.realDemoOpen=st.open}else{st.betaBalance=Number(st.bal)||0;st.betaHist=st.hist;st.betaOpen=st.open}};
+const serializePlayerState=()=>{syncActiveAccount();return {currencyVersion:2,accountMode:st.accountMode,betaBalance:st.betaBalance,realDemoBalance:st.realDemoBalance,betaHist:st.betaHist.slice(0,100),realDemoHist:st.realDemoHist.slice(0,100),betaOpen:st.betaOpen,realDemoOpen:st.realDemoOpen,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0}};
 const save=()=>{try{if(typeof currentUser==='undefined'||!currentUser){localStorage.setItem('tradeplus_state',JSON.stringify(serializePlayerState()))}else if(typeof queueCloudSave==='function'){queueCloudSave()}}catch(e){console.warn('Player save failed',e)}};save();
 const money=n=>'₽'+Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const rubPrice=(n,d=2)=>money(n*DEMO_RUB_RATE);
@@ -573,7 +596,7 @@ const sd=(v,m,n)=>v.map((_,i)=>i<n-1?null:Math.sqrt(v.slice(i-n+1,i+1).reduce((s
 function renderAssets(){$('al').innerHTML=A.map((a,i)=>`<button class="as ${i==st.cur?'on':''}" data-i="${i}"><span><b>${assetName(a)}</b><i id="pr${i}">${a.loaded?rubPrice(last(a),a.d):'Загрузка…'}</i></span><em>${a.pay}%</em></button>`).join('')}
 function info(){
   const a=cur(),x=amt(),p=last(a);
-  $('an').textContent=assetName(a);$('ap').textContent=rubPrice(p,a.d);$('bal').textContent=money(st.bal);if($('terminalAsset'))$('terminalAsset').textContent=assetName(a);if($('terminalPrice'))$('terminalPrice').textContent=a.loaded?rubPrice(p,a.d):'Загрузка…';
+  if(st.accountMode==='real')st.realDemoBalance=Number(st.bal)||0;else st.betaBalance=Number(st.bal)||0;$('an').textContent=assetName(a);$('ap').textContent=rubPrice(p,a.d);$('bal').textContent=money(st.bal);if($('betaBal'))$('betaBal').textContent=money(st.betaBalance);if($('realBal'))$('realBal').textContent=money(st.realDemoBalance);if($('terminalAsset'))$('terminalAsset').textContent=assetName(a);if($('terminalPrice'))$('terminalPrice').textContent=a.loaded?rubPrice(p,a.d):'Загрузка…';
   $('pf').textContent='+'+money(x*a.pay/100);
   $('pc').textContent='Доход '+a.pay+'% · выплата '+money(x*(1+a.pay/100));
   $('ex').textContent='Закрытие в '+fmt(Date.now()+st.dur*1000,true);
@@ -792,9 +815,16 @@ async function loadServerWallet(){
   if(error)throw error;
   if(data?.data){
    const d=data.data;
-   if(typeof d.bal==='number')st.bal=Math.max(0,d.bal);
-   if(Array.isArray(d.hist))st.hist=d.hist.slice(0,100);
-   if(Array.isArray(d.open))st.open=d.open;
+   st.accountMode=d.accountMode==='real'?'real':'beta';
+   st.betaBalance=Math.max(0,Number(d.betaBalance??d.bal??15000));
+   st.realDemoBalance=Math.max(0,Number(d.realDemoBalance??10000));
+   st.betaHist=Array.isArray(d.betaHist)?d.betaHist:(Array.isArray(d.hist)?d.hist:[]);
+   st.realDemoHist=Array.isArray(d.realDemoHist)?d.realDemoHist:[];
+   st.betaOpen=Array.isArray(d.betaOpen)?d.betaOpen:(Array.isArray(d.open)?d.open:[]);
+   st.realDemoOpen=Array.isArray(d.realDemoOpen)?d.realDemoOpen:[];
+   st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;
+   st.hist=st.accountMode==='real'?st.realDemoHist:st.betaHist;
+   st.open=st.accountMode==='real'?st.realDemoOpen:st.betaOpen;
    ['id','ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});
   }else{
    // First login: migrate this browser's existing demo progress to the cloud once.
@@ -889,32 +919,40 @@ saveProfile();
 
 
 function syncHeaderAccount(){
+  syncActiveAccount();
   const b=document.getElementById('headerBeta'),r=document.getElementById('headerReal');
   if(b)b.classList.toggle('active',st.accountMode!=='real');
   if(r)r.classList.toggle('active',st.accountMode==='real');
-  const label=document.querySelector('.bal span');
-  if(label)label.textContent=st.accountMode==='real'?'РЕАЛЬНЫЙ · ДЕМО':'БЕТА · ТЕСТОВЫЙ';
-  const note=document.querySelector('.currency-note');
-  if(note)note.textContent='RUB · виртуальные средства';
+  const beta=document.getElementById('betaBal'),real=document.getElementById('realBal');
+  if(beta)beta.textContent=money(st.betaBalance);
+  if(real)real.textContent=money(st.realDemoBalance);
+  const pill=document.querySelector('.practice-pill');if(pill)pill.textContent=st.accountMode==='real'?'● REAL MODE · DEMO':'● BETA · DEMO';
 }
 function switchTradeAccount(mode){
   if(mode!=='beta'&&mode!=='real')return;
   if(st.accountMode===mode){syncHeaderAccount();return;}
-  if(st.accountMode==='beta')st.betaBalance=Number(st.bal)||0;else st.realDemoBalance=Number(st.bal)||0;
+  syncActiveAccount();
   st.accountMode=mode;
-  st.bal=mode==='real'?Number(st.realDemoBalance??10000):Number(st.betaBalance??15000);
+  if(mode==='real'){st.bal=Number(st.realDemoBalance??10000);st.hist=st.realDemoHist||[];st.open=st.realDemoOpen||[];}
+  else{st.bal=Number(st.betaBalance??15000);st.hist=st.betaHist||[];st.open=st.betaOpen||[];}
   serverWallet=st.bal;
   save();info();lists();syncHeaderAccount();
   if(typeof renderAccount==='function'&&document.getElementById('accountPane'))renderAccount();
-  toast(mode==='real'?'Открыт режим «Реальный · демо»':'Открыт режим «БЕТА»');
+  toast(mode==='real'?'Открыт отдельный демонстрационный счёт':'Открыт учебный счёт БЕТА');
 }
-document.addEventListener('click',e=>{const btn=e.target.closest('.account-switch button[data-mode]');if(btn)switchTradeAccount(btn.dataset.mode)});
+document.addEventListener('click',e=>{const btn=e.target.closest('.balance-card[data-mode]');if(btn)switchTradeAccount(btn.dataset.mode)});
 
 /* Старую небезопасную локальную админ-панель отключили. */
 
 syncHeaderAccount();
 A.forEach((a,i)=>loadMarket(i));
 setInterval(tick,1000);
+
+// SBP payment flow preview only. No payment, bank redirect, QR or balance credit is performed.
+(function(){const m=document.getElementById('sbpModal'),o=document.getElementById('sbpOpenBtn'),c=document.getElementById('sbpClose'),g=document.getElementById('sbpContinue'),a=document.getElementById('sbpAmount'),r=document.getElementById('sbpResult');if(!m||!o||!c||!g)return;o.addEventListener('click',()=>{r.textContent='';m.classList.add('show')});c.addEventListener('click',()=>m.classList.remove('show'));m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')});g.addEventListener('click',()=>{const v=Number(a.value);if(!Number.isFinite(v)||v<100||v>100000){r.textContent='Укажи сумму от 100 до 100 000 ₽.';return;}r.textContent='Пример заявки: '+v.toLocaleString('ru-RU')+' ₽ · СБП · демо-предпросмотр. Баланс не изменён.';});})();
 </script>
+
+<div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle"><div class="sbp-box"><h2 id="sbpTitle">Пополнение через СБП</h2><p>Предпросмотр платёжного сценария Trade+. Это пример интерфейса, а не действующая оплата.</p><label for="sbpAmount">Сумма пополнения, ₽</label><input id="sbpAmount" type="number" min="100" max="100000" step="100" value="1000"><div class="sbp-notice">ДЕМО: переход в банковское приложение, QR-код, списание и зачисление денег отключены. Реальные платежи не выполняются.</div><div class="sbp-actions"><button class="sbp-secondary" id="sbpClose" type="button">Закрыть</button><button class="sbp-primary" id="sbpContinue" type="button">Показать пример</button></div><p id="sbpResult" aria-live="polite"></p></div></div>
+
 <div id="tradeplus-docs-footer" style="padding:18px 12px;text-align:center;border-top:1px solid rgba(160,160,190,.18);font-size:12px;color:#a9abc2"><a href="documents.html#offer">Оферта</a> · <a href="documents.html#terms">Пользовательское соглашение</a> · <a href="documents.html#privacy">Конфиденциальность</a> · <a href="documents.html#demo">Правила учебного режима</a></div></body>
 </html>
