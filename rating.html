@@ -360,6 +360,15 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 .as{transition:background .16s ease,transform .16s ease}
 .as:hover{transform:translateX(2px)}
 .price-line,.chart-price{font-variant-numeric:tabular-nums}
+
+/* Dual-account switcher: compact exchange-style header */
+.account-switch{display:flex;align-items:center;gap:3px;padding:4px;background:rgba(12,18,32,.9);border:1px solid rgba(160,180,210,.18);border-radius:12px}
+.account-switch button{border:0;border-radius:8px;padding:8px 11px;background:transparent;color:var(--mu);font:800 11px inherit;cursor:pointer;white-space:nowrap}
+.account-switch button.active{background:linear-gradient(135deg,#7954d8,#5a3ab2);color:#fff;box-shadow:0 3px 12px rgba(100,70,200,.22)}
+.account-switch button[data-mode="real"].active{background:linear-gradient(135deg,#168d70,#11634f)}
+.account-switch-note{font-size:9px;color:var(--mu);text-align:center;margin-top:3px}
+@media(max-width:650px){.account-switch{order:4;width:100%;justify-content:center}.account-switch button{flex:1}.bal{order:3}}
+
 </style>
 </head>
 <body data-page="rating">
@@ -375,6 +384,14 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
     <a class="nav-link" data-page="rating" href="rating.html">★ Рейтинг</a>
     <a class="nav-link" href="community.html">☻ Сообщество</a>
   </nav>
+
+  <div class="account-switch-wrap">
+    <div class="account-switch" role="group" aria-label="Выбор учебного счёта">
+      <button type="button" data-mode="beta" id="headerBeta">БЕТА</button>
+      <button type="button" data-mode="real" id="headerReal">РЕАЛЬНЫЙ · ДЕМО</button>
+    </div>
+    <div class="account-switch-note">Оба режима используют виртуальные средства</div>
+  </div>
   <div class="sp"></div>
   <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
@@ -870,8 +887,32 @@ saveProfile();
  if(page==='trade')requestAnimationFrame(()=>{draw();info()});
 })();
 
+
+function syncHeaderAccount(){
+  const b=document.getElementById('headerBeta'),r=document.getElementById('headerReal');
+  if(b)b.classList.toggle('active',st.accountMode!=='real');
+  if(r)r.classList.toggle('active',st.accountMode==='real');
+  const label=document.querySelector('.bal span');
+  if(label)label.textContent=st.accountMode==='real'?'РЕАЛЬНЫЙ · ДЕМО':'БЕТА · ТЕСТОВЫЙ';
+  const note=document.querySelector('.currency-note');
+  if(note)note.textContent='RUB · виртуальные средства';
+}
+function switchTradeAccount(mode){
+  if(mode!=='beta'&&mode!=='real')return;
+  if(st.accountMode===mode){syncHeaderAccount();return;}
+  if(st.accountMode==='beta')st.betaBalance=Number(st.bal)||0;else st.realDemoBalance=Number(st.bal)||0;
+  st.accountMode=mode;
+  st.bal=mode==='real'?Number(st.realDemoBalance??10000):Number(st.betaBalance??15000);
+  serverWallet=st.bal;
+  save();info();lists();syncHeaderAccount();
+  if(typeof renderAccount==='function'&&document.getElementById('accountPane'))renderAccount();
+  toast(mode==='real'?'Открыт режим «Реальный · демо»':'Открыт режим «БЕТА»');
+}
+document.addEventListener('click',e=>{const btn=e.target.closest('.account-switch button[data-mode]');if(btn)switchTradeAccount(btn.dataset.mode)});
+
 /* Старую небезопасную локальную админ-панель отключили. */
 
+syncHeaderAccount();
 A.forEach((a,i)=>loadMarket(i));
 setInterval(tick,1000);
 </script>

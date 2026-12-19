@@ -13,6 +13,15 @@ p,li{color:#d5d3e6}.muted,.note{color:var(--muted)}.tag{display:inline-block;bor
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}nav a,.back{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:#ffffff08}
 .warning{border-left:3px solid #e8b65b;background:#3a2b16;padding:12px 15px;border-radius:8px;color:#ffe4ad}
 footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
+
+/* Dual-account switcher: compact exchange-style header */
+.account-switch{display:flex;align-items:center;gap:3px;padding:4px;background:rgba(12,18,32,.9);border:1px solid rgba(160,180,210,.18);border-radius:12px}
+.account-switch button{border:0;border-radius:8px;padding:8px 11px;background:transparent;color:var(--mu);font:800 11px inherit;cursor:pointer;white-space:nowrap}
+.account-switch button.active{background:linear-gradient(135deg,#7954d8,#5a3ab2);color:#fff;box-shadow:0 3px 12px rgba(100,70,200,.22)}
+.account-switch button[data-mode="real"].active{background:linear-gradient(135deg,#168d70,#11634f)}
+.account-switch-note{font-size:9px;color:var(--mu);text-align:center;margin-top:3px}
+@media(max-width:650px){.account-switch{order:4;width:100%;justify-content:center}.account-switch button{flex:1}.bal{order:3}}
+
 </style></head><body>
 <header><a class="logo" href="index.html">TRADE+</a><a href="index.html">← Вернуться на сайт</a></header>
 <main>

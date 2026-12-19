@@ -360,6 +360,15 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 .as{transition:background .16s ease,transform .16s ease}
 .as:hover{transform:translateX(2px)}
 .price-line,.chart-price{font-variant-numeric:tabular-nums}
+
+/* Dual-account switcher: compact exchange-style header */
+.account-switch{display:flex;align-items:center;gap:3px;padding:4px;background:rgba(12,18,32,.9);border:1px solid rgba(160,180,210,.18);border-radius:12px}
+.account-switch button{border:0;border-radius:8px;padding:8px 11px;background:transparent;color:var(--mu);font:800 11px inherit;cursor:pointer;white-space:nowrap}
+.account-switch button.active{background:linear-gradient(135deg,#7954d8,#5a3ab2);color:#fff;box-shadow:0 3px 12px rgba(100,70,200,.22)}
+.account-switch button[data-mode="real"].active{background:linear-gradient(135deg,#168d70,#11634f)}
+.account-switch-note{font-size:9px;color:var(--mu);text-align:center;margin-top:3px}
+@media(max-width:650px){.account-switch{order:4;width:100%;justify-content:center}.account-switch button{flex:1}.bal{order:3}}
+
 </style>
 </head>
 <body data-page="account">
@@ -375,6 +384,14 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
     <a class="nav-link" data-page="rating" href="rating.html">★ Рейтинг</a>
     <a class="nav-link" href="community.html">☻ Сообщество</a>
   </nav>
+
+  <div class="account-switch-wrap">
+    <div class="account-switch" role="group" aria-label="Выбор учебного счёта">
+      <button type="button" data-mode="beta" id="headerBeta">БЕТА</button>
+      <button type="button" data-mode="real" id="headerReal">РЕАЛЬНЫЙ · ДЕМО</button>
+    </div>
+    <div class="account-switch-note">Оба режима используют виртуальные средства</div>
+  </div>
   <div class="sp"></div>
   <div class="bal"><span>Виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
   <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
@@ -501,10 +518,10 @@ const DEMO_RUB_RATE=90; // фиксированный учебный коэфф�
 A.forEach(a=>{a.t=[];a.realCandles=[];a.lastPrice=0;a.lastUpdate=0;a.loaded=false});
 let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
 let currentUser=null;
-let st={bal:15000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
+let st={bal:15000,betaBalance:15000,realDemoBalance:10000,accountMode:'beta',open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
 try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.open=Array.isArray(r.open)?r.open:[];st.id=Number(r.id)||1;['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
 if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
-const serializePlayerState=()=>({currencyVersion:2,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0});
+const serializePlayerState=()=>({currencyVersion:2,bal:st.bal,betaBalance:Number(st.accountMode==='beta'?st.bal:(st.betaBalance??15000)),realDemoBalance:Number(st.accountMode==='real'?st.bal:(st.realDemoBalance??10000)),accountMode:st.accountMode==='real'?'real':'beta',hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0});
 const save=()=>{try{if(typeof currentUser==='undefined'||!currentUser){localStorage.setItem('tradeplus_state',JSON.stringify(serializePlayerState()))}else if(typeof queueCloudSave==='function'){queueCloudSave()}}catch(e){console.warn('Player save failed',e)}};save();
 const money=n=>'₽'+Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
 const rubPrice=(n,d=2)=>money(n*DEMO_RUB_RATE);
@@ -775,7 +792,7 @@ async function loadServerWallet(){
   if(error)throw error;
   if(data?.data){
    const d=data.data;
-   if(typeof d.bal==='number')st.bal=Math.max(0,d.bal);
+   if(typeof d.bal==='number')st.bal=Math.max(0,d.bal);st.betaBalance=Math.max(0,Number(d.betaBalance??d.bal??st.bal));st.realDemoBalance=Math.max(0,Number(d.realDemoBalance??10000));st.accountMode=d.accountMode==='real'?'real':'beta';st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;
    if(Array.isArray(d.hist))st.hist=d.hist.slice(0,100);
    if(Array.isArray(d.open))st.open=d.open;
    ['id','ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});
@@ -819,12 +836,13 @@ function renderAccount(){
  const pane=$('accountPane');$('accountTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===accountPane));
  if(accountPane!=='profile'){pane.innerHTML='<h3>'+({achievements:'Достижения',missions:'Задания',leaderboard:'Рейтинг'}[accountPane]||'Раздел')+'</h3><p class="mu" style="margin-top:10px">Статистика появится по мере использования учебного терминала.</p>';return}
  if(!currentUser){pane.innerHTML=`<div class="auth-layout"><div class="auth-intro"><span class="eyebrow">TRADE+ ID</span><h3>Твой учебный профиль</h3><p class="mu">Создай аккаунт или войди, чтобы сохранить профиль. Для регистрации используй свою электронную почту.</p><div class="auth-benefit">✓ Сохранение сессии<br>✓ Личный виртуальный баланс<br>✓ История учебных сделок</div></div><div class="account-form"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов"><label style="display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-size:13px;color:var(--mu)"><input id="authTerms" type="checkbox" style="margin-top:4px"><span>Я ознакомился(-ась) с <a href="documents.html#offer" target="_blank" rel="noopener">демонстрационными условиями</a>, <a href="documents.html#terms" target="_blank" rel="noopener">образцом соглашения</a> и <a href="documents.html#privacy" target="_blank" rel="noopener">образцом политики</a>. Это учебные материалы, а не юридическое согласие с действующей офертой.</span></label><button class="account-action" id="authSignIn">Войти в аккаунт</button><button class="account-secondary" id="authSignUp">Создать аккаунт</button><button class="text-link" id="authReset">Забыли пароль?</button><p class="mu auth-message" id="authMessage" aria-live="polite"></p><p class="auth-disclaimer">Учётная запись нужна для учебного режима. Пароль обрабатывается Supabase Auth, а не сохраняется в этом HTML.</p></div></div>`;return}
- pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml((isDev()?'[DEV] ':'')+(currentUser.email||'Пользователь'))}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div><div class="account-card"><small>Ранг</small><strong>${escapeHtml(st.rank||'Новичок')}</strong></div><div class="account-card"><small>Префикс</small><strong>${escapeHtml(st.prefix||'—')}</strong></div></div><p class="mu" style="margin-top:14px">Профиль и учебный прогресс сохраняются в Supabase и доступны после входа с другого устройства.</p><button class="account-secondary" id="openAdminPanel" style="margin-top:14px;display:${isAdmin?'inline-flex':'none'}">⚙ Админ-панель</button><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
+ pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml((isDev()?'[DEV] ':'')+(currentUser.email||'Пользователь'))}</strong></div><div class="account-card"><small>${st.accountMode==='real'?'РЕАЛЬНЫЙ · ДЕМО':'БЕТА · ТЕСТОВЫЙ'} баланс</small><strong>${money(st.bal)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div><div class="account-card"><small>Ранг</small><strong>${escapeHtml(st.rank||'Новичок')}</strong></div><div class="account-card"><small>Префикс</small><strong>${escapeHtml(st.prefix||'—')}</strong></div></div><section class="account-card" style="margin-top:14px"><small>ТИП СЧЁТА</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="account-secondary" id="switchBeta">БЕТА · тестовый</button><button class="account-secondary" id="switchReal">Реальный · демо</button></div><p class="mu" style="margin-top:10px">Оба счёта учебные. Денежные средства, СБП и настоящая криптовалюта не используются.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="account-secondary" id="demoTopup">＋ Тестовое пополнение</button><button class="account-secondary" id="demoWithdraw">↗ Тестовая заявка на вывод</button></div><p class="mu" id="walletNotice" style="margin-top:10px" aria-live="polite"></p></section><p class="mu" style="margin-top:14px">Профиль и учебный прогресс сохраняются в Supabase и доступны после входа с другого устройства.</p><button class="account-secondary" id="openAdminPanel" style="margin-top:14px;display:${isAdmin?'inline-flex':'none'}">⚙ Админ-панель</button><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
 }
 $('adminClose').addEventListener('click',()=>$('adminModal').classList.remove('show'));
 $('adminPane').addEventListener('click',async e=>{const b=e.target.closest('[data-admin]');if(!b)return;if(!isAdmin||!supabaseClient){toast('Нет подключения или недостаточно прав','#f07178');return;}const id=b.dataset.id,action=b.dataset.admin,input=$('adminPane').querySelector(`.admin-value[data-id="${id}"]`),rank=$('adminPane').querySelector(`.admin-rank[data-id="${id}"]`),role=$('adminPane').querySelector(`.admin-role[data-id="${id}"]`);let value=input?.value?.trim()||'';if(action==='set_rank')value=rank?.value||'Новичок';if(action==='set_role')value=role?.value||'user';if(action==='ban'&&!confirm('Заблокировать этого игрока?'))return;if(action==='set_role'&&value==='dev'&&!confirm('Выдать высший уровень DEV?'))return;b.disabled=true;let result;try{result=await supabaseClient.rpc('admin_manage_player',{p_user_id:id,p_action:action,p_value:value});}catch(err){result={error:err};}b.disabled=false;const error=result?.error;if(error){toast('Ошибка: '+error.message,'#f07178');return}toast(action==='set_prefix'?'Префикс сохранён':action==='set_role'?'Права обновлены':'Действие выполнено','#a78bfa');await renderAdminPanel();});
 
 $('accountPane').addEventListener('click',async e=>{
+ const target=e.target.closest('button');if(target&&['switchBeta','switchReal','demoTopup','demoWithdraw'].includes(target.id)){if(target.id==='switchBeta'||target.id==='switchReal'){st.betaBalance=st.accountMode==='beta'?st.bal:st.betaBalance;st.realDemoBalance=st.accountMode==='real'?st.bal:st.realDemoBalance;st.accountMode=target.id==='switchReal'?'real':'beta';st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;serverWallet=st.bal;save();info();lists();renderAccount();return}const note=$('walletNotice');if(target.id==='demoTopup'){const raw=prompt('Сумма виртуального пополнения (₽):','1000');const n=Number(raw);if(!Number.isFinite(n)||n<=0||n>1000000){if(raw!==null)toast('Введите сумму от 1 до 1 000 000 ₽','#f07178');return}st.bal=Math.round((st.bal+n)*100)/100;note.textContent='Демо-пополнение на '+money(n)+' выполнено. Денежный перевод не проводился.'}else{note.textContent='Тестовая заявка создана только визуально. Реальный вывод средств не выполняется.'}if(st.accountMode==='real')st.realDemoBalance=st.bal;else st.betaBalance=st.bal;serverWallet=st.bal;save();info();renderAccount();return}
  if(e.target.closest('#openAdminPanel')){$('adminModal').classList.add('show');await renderAdminPanel();return}
 
  const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
@@ -872,8 +890,32 @@ saveProfile();
  if(page==='trade')requestAnimationFrame(()=>{draw();info()});
 })();
 
+
+function syncHeaderAccount(){
+  const b=document.getElementById('headerBeta'),r=document.getElementById('headerReal');
+  if(b)b.classList.toggle('active',st.accountMode!=='real');
+  if(r)r.classList.toggle('active',st.accountMode==='real');
+  const label=document.querySelector('.bal span');
+  if(label)label.textContent=st.accountMode==='real'?'РЕАЛЬНЫЙ · ДЕМО':'БЕТА · ТЕСТОВЫЙ';
+  const note=document.querySelector('.currency-note');
+  if(note)note.textContent='RUB · виртуальные средства';
+}
+function switchTradeAccount(mode){
+  if(mode!=='beta'&&mode!=='real')return;
+  if(st.accountMode===mode){syncHeaderAccount();return;}
+  if(st.accountMode==='beta')st.betaBalance=Number(st.bal)||0;else st.realDemoBalance=Number(st.bal)||0;
+  st.accountMode=mode;
+  st.bal=mode==='real'?Number(st.realDemoBalance??10000):Number(st.betaBalance??15000);
+  serverWallet=st.bal;
+  save();info();lists();syncHeaderAccount();
+  if(typeof renderAccount==='function'&&document.getElementById('accountPane'))renderAccount();
+  toast(mode==='real'?'Открыт режим «Реальный · демо»':'Открыт режим «БЕТА»');
+}
+document.addEventListener('click',e=>{const btn=e.target.closest('.account-switch button[data-mode]');if(btn)switchTradeAccount(btn.dataset.mode)});
+
 /* Старую небезопасную локальную админ-панель отключили. */
 
+syncHeaderAccount();
 A.forEach((a,i)=>loadMarket(i));
 setInterval(tick,1000);
 </script>
