@@ -364,19 +364,13 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 </head>
 <body data-page="account">
 
-<div id="welcomeScreen" class="welcome-screen" style="display:none">
-  <div class="welcome-card">
-    <div class="welcome-snow">❄ ✦ ❄</div>
-    <div class="welcome-logo">TRADE<span>+</span></div>
-    <div class="welcome-tag">НОВОГОДНИЙ СЕЗОН</div>
-    <div class="welcome-divider"></div>
-    <div class="welcome-credit-label">РАЗРАБОТЧИКИ</div>
-    <div class="welcome-name">Серега Ланцев</div>
-    <div class="welcome-credit-label sponsor-label">СПОНСОР ПРОЕКТА</div>
-    <div class="welcome-name">Алексей Ланцев</div>
-    <div class="welcome-divider"></div>
-    <button id="welcomeEnter" class="welcome-enter">ВОЙТИ НА ПЛАТФОРМУ <span>→</span></button>
-    <div class="welcome-foot">Желаем удачи и отличного настроения!</div>
+<div id="welcomeScreen" class="welcome-screen" style="z-index:99999;overflow:auto;align-items:flex-start;padding:24px 12px">
+  <div class="welcome-card" style="width:min(560px,100%);max-height:none;text-align:left">
+    <div class="welcome-logo" style="text-align:center">TRADE<span>+</span></div>
+    <div class="welcome-tag" style="text-align:center;margin-bottom:20px">УЧЕБНЫЙ ТОРГОВЫЙ СИМУЛЯТОР</div>
+    <h2 style="text-align:center;margin:0 0 8px">Создай аккаунт или войди</h2>
+    <p style="text-align:center;color:#a99bc7;font-size:12px;margin:0 0 18px">После авторизации откроется торговый терминал. Все сделки и средства виртуальные.</p>
+    <div id="welcomeAuthMount"><p style="text-align:center;color:#c4adff">Загрузка формы авторизации…</p></div>
   </div>
 </div>
 
@@ -479,16 +473,7 @@ function VescapeHtml(value) {
 // Совместимость с местами, где используется имя escapeHtml.
 function escapeHtml(value) { return VescapeHtml(value); }
 
-(function(){
-  const screen=document.getElementById('welcomeScreen');
-  const enter=document.getElementById('welcomeEnter');
-  if(enter && screen) enter.addEventListener('click',()=>{
-    screen.style.transition='opacity .35s ease, transform .35s ease';
-    screen.style.opacity='0';
-    screen.style.transform='scale(1.02)';
-    setTimeout(()=>screen.remove(),360);
-  });
-})();
+
 /* Decorative snowfall only; it does not affect charts or trading simulation. */
 (function makeSnow(){
   const layer=document.getElementById('snowfall');
@@ -526,7 +511,7 @@ const A=[
 const TK=1000,$=i=>document.getElementById(i);
 const DEMO_RUB_RATE=90; // фиксированный учебный коэффициент пересчёта USDT→RUB, не биржевой курс
 A.forEach(a=>{a.t=[];a.realCandles=[];a.lastPrice=0;a.lastUpdate=0;a.loaded=false});
-let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
+let marketSocket=null,klineSocket=null,marketRetryTimer=null,marketPollTimer=null,soundOn=true,audioCtx=null;
 let currentUser=null;
 let st={bal:15000,open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
 try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r&&typeof r.bal==='number'){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.bal=r.bal*migrated;st.hist=(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.open=Array.isArray(r.open)?r.open:[];st.id=Number(r.id)||1;['ty','tf','ind','cur','dur'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
@@ -547,9 +532,11 @@ function feedState(mode,msg){const e=$('feed');e.className='feed '+mode;e.textCo
 async function loadMarket(i){
   const a=A[i];
   try{
-    const res=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+a.symbol+'&interval=1m&limit=500',{cache:'no-store'});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const rows=await res.json();
+    let res,rows,lastErr;
+    for(const base of ['https://data-api.binance.vision','https://api.binance.com']){
+      try{res=await fetch(base+'/api/v3/klines?symbol='+a.symbol+'&interval=1m&limit=500',{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);rows=await res.json();if(!Array.isArray(rows)||!rows.length)throw new Error('Пустой ответ котировок');break;}catch(e){lastErr=e;res=null;}
+    }
+    if(!res||!rows)throw lastErr||new Error('Источник котировок недоступен');
     a.realCandles=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
     a.t=rows.map(k=>({t:Math.min(+k[6],Date.now()),p:+k[4]}));
     a.lastPrice=+rows[rows.length-1][4];a.loaded=true;a.lastUpdate=Date.now();
@@ -557,14 +544,14 @@ async function loadMarket(i){
   }catch(err){console.warn('Market data unavailable for '+a.symbol,err);if(i===st.cur)feedState('off','Нет связи с рынком')}
 }
 function connectMarket(){
-  if(marketSocket){marketSocket.close();marketSocket=null}if(klineSocket){klineSocket.close();klineSocket=null}
+  if(marketRetryTimer){clearTimeout(marketRetryTimer);marketRetryTimer=null}if(marketPollTimer){clearInterval(marketPollTimer);marketPollTimer=null}if(marketSocket){marketSocket.onclose=null;marketSocket.close();marketSocket=null}if(klineSocket){klineSocket.onclose=null;klineSocket.close();klineSocket=null}
   const a=cur();if(!a.loaded){feedState('wait','Загрузка котировок…');return}
   try{
     marketSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@trade');
-    marketSocket.onopen=()=>feedState('live','● LIVE · Binance');
+    marketSocket.onopen=()=>{if(marketPollTimer){clearInterval(marketPollTimer);marketPollTimer=null}feedState('live','● LIVE · Binance')};
     marketSocket.onmessage=e=>{const d=JSON.parse(e.data),p=+d.p,now=Date.now();a.lastPrice=p;a.lastUpdate=now;const sec=Math.floor(now/1000)*1000,lastPoint=a.t[a.t.length-1];if(lastPoint&&lastPoint.t===sec)lastPoint.p=p;else a.t.push({t:sec,p});if(a.t.length>3000)a.t.splice(0,a.t.length-2500);info();draw()};
     marketSocket.onerror=()=>feedState('off','Проблема соединения');
-    marketSocket.onclose=()=>{if(st.cur===A.indexOf(a))feedState('wait','Переподключение…')};
+    marketSocket.onclose=()=>{if(st.cur===A.indexOf(a)){feedState('wait','Нет потока · обновляем котировки…');if(!marketPollTimer)marketPollTimer=setInterval(async()=>{try{const r=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol='+a.symbol,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const q=await r.json();const p=Number(q.price);if(Number.isFinite(p)&&p>0){a.lastPrice=p;a.lastUpdate=Date.now();a.t.push({t:Date.now(),p});if(a.t.length>3000)a.t.splice(0,500);feedState('live','● LIVE · REST fallback');info();draw();}}catch(e){feedState('off','Рынок временно недоступен');}},5000);marketRetryTimer=setTimeout(()=>{if(st.cur===A.indexOf(a)){loadMarket(st.cur)}},12000)}};
     klineSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@kline_1m');
     klineSocket.onmessage=e=>{const k=JSON.parse(e.data).k,c={t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c},arr=a.realCandles,lastC=arr[arr.length-1];if(lastC&&lastC.t===c.t)arr[arr.length-1]=c;else arr.push(c);if(arr.length>1000)arr.splice(0,200);draw()};
   }catch(err){feedState('off','Поток недоступен')}
@@ -839,7 +826,9 @@ async function renderAdminPanel(){
  const rows=(data||[]).map(u=>`<tr><td>${escapeHtml(u.email||u.user_id)}<small style="display:block;color:var(--mu)">${escapeHtml(u.user_id)}</small></td><td>₽${Number(u.balance||0).toLocaleString('ru-RU')}</td><td>${escapeHtml(u.rank||'Новичок')}<small style="display:block;color:var(--mu)">Префикс: ${escapeHtml(u.prefix||'—')}</small></td><td>${escapeHtml(String(u.role||'user').toUpperCase())}<br>${u.banned?'🔒 Бан':'Активен'}</td><td><div style="display:grid;gap:6px;min-width:190px"><input class="admin-value" data-id="${u.user_id}" placeholder="Сумма / префикс"><button class="btn" data-admin="add_balance" data-id="${u.user_id}">Выдать ₽</button><select class="admin-rank" data-id="${u.user_id}"><option>Новичок</option><option>Прошаренный</option><option>Миллионер</option><option>VIP</option></select><button class="btn" data-admin="set_rank" data-id="${u.user_id}">Выдать ранг</button><button class="btn" data-admin="set_prefix" data-id="${u.user_id}">Установить префикс</button><select class="admin-role" data-id="${u.user_id}">${(isDev()?['user','helper','admin','dev']:['user','helper']).map(r=>`<option value="${r}" ${String(u.role||'user')===r?'selected':''}>${r.toUpperCase()}</option>`).join('')}</select><button class="btn" data-admin="set_role" data-id="${u.user_id}">Выдать права</button><button class="btn" data-admin="${u.banned?'unban':'ban'}" data-id="${u.user_id}">${u.banned?'Разбанить':'Забанить'}</button></div></td></tr>`).join('');
  pane.innerHTML=`<div class="admin-grid"><div class="admin-box"><h3>Игроков в списке</h3><strong>${(data||[]).length}</strong></div><div class="admin-box"><h3>Права</h3><strong>${currentRole.toUpperCase()}</strong><p class="mu">Иерархия: DEV → ADMIN → HELPER. ADMIN выдаёт HELPER; только DEV выдаёт ADMIN/DEV.</p></div></div><p class="admin-muted" style="margin:12px 0">Выдаваемый баланс — виртуальные рубли демо-режима. Для префикса введи текст до 20 символов.</p><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Игрок</th><th>Баланс</th><th>Ранг</th><th>Статус</th><th>Управление</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
-function authMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#f07178':'#a78bfa'}}
+function closeWelcomeGate(){const gate=$('welcomeScreen');if(gate){gate.style.opacity='0';gate.style.pointerEvents='none';setTimeout(()=>gate.remove(),220)}}
+function showWelcomeAuth(){if(currentUser){closeWelcomeGate();return}renderAccount();const mount=$('welcomeAuthMount');if(mount){mount.innerHTML=$('accountPane').innerHTML;const close=mount.querySelector('#openAdminPanel');if(close)close.remove();}}
+function authMessage(message,isError=false){document.querySelectorAll('#authMessage').forEach(el=>{el.textContent=message;el.style.color=isError?'#f07178':'#a78bfa'})}
 function authErrorMessage(error){const m=String(error?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Неверная почта или пароль.';if(m.includes('already registered')||m.includes('already been registered'))return 'Этот адрес уже зарегистрирован. Попробуй войти.';if(m.includes('password'))return 'Пароль должен содержать не менее 6 символов.';if(m.includes('fetch')||m.includes('network'))return 'Нет соединения с сервером авторизации. Проверь интернет и настройки Supabase.';return error?.message||'Не удалось выполнить запрос. Попробуй ещё раз.'}
 function renderAccount(){
  const pane=$('accountPane');$('accountTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===accountPane));
@@ -850,7 +839,7 @@ function renderAccount(){
 $('adminClose').addEventListener('click',()=>$('adminModal').classList.remove('show'));
 $('adminPane').addEventListener('click',async e=>{const b=e.target.closest('[data-admin]');if(!b)return;if(!isAdmin)return;const id=b.dataset.id,action=b.dataset.admin,input=$('adminPane').querySelector(`.admin-value[data-id="${id}"]`),rank=$('adminPane').querySelector(`.admin-rank[data-id="${id}"]`),role=$('adminPane').querySelector(`.admin-role[data-id="${id}"]`);let value=input?.value?.trim()||'';if(action==='set_rank')value=rank?.value||'Новичок';if(action==='set_role')value=role?.value||'user';if(action==='ban'&&!confirm('Заблокировать этого игрока?'))return;if(action==='set_role'&&value==='dev'&&!confirm('Выдать высший уровень DEV?'))return;b.disabled=true;const {error}=await supabaseClient.rpc('admin_manage_player',{p_user_id:id,p_action:action,p_value:value});b.disabled=false;if(error){toast('Ошибка: '+error.message,'#f07178');return}toast(action==='set_prefix'?'Префикс сохранён':action==='set_role'?'Права обновлены':'Действие выполнено','#a78bfa');await renderAdminPanel();});
 
-$('accountPane').addEventListener('click',async e=>{
+document.addEventListener('click',async e=>{
  if(e.target.closest('#openAdminPanel')){$('adminModal').classList.add('show');await renderAdminPanel();return}
 
  const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
@@ -870,7 +859,7 @@ $('accountPane').addEventListener('click',async e=>{
   if(result.error){authMessage(authErrorMessage(result.error),true);return}
   if(action==='authSignUp'&&!result.data.session){authMessage('Письмо для подтверждения отправлено на почту. Подтверди адрес, затем войди.');return}
   if(action==='authReset'){authMessage('Если адрес зарегистрирован, письмо для сброса пароля отправлено.');return}
-  currentUser=result.data.user||result.data.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin();renderAccount();saveProfile();toast('Вход выполнен','#a78bfa')}
+  currentUser=result.data.user||result.data.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin();renderAccount();saveProfile();closeWelcomeGate();toast('Вход выполнен','#a78bfa')}
  }catch(err){authMessage(authErrorMessage(err),true)}finally{authBusy=false;const current=action==='authSignIn'?'Войти в аккаунт':action==='authSignUp'?'Создать аккаунт':'Отправить письмо';if(btn?.isConnected){btn.disabled=false;btn.textContent=current}}
 });
 if(supabaseClient){
@@ -879,10 +868,10 @@ if(supabaseClient){
   currentUser=session?.user||null;
   if(currentUser){loadServerWallet().then(async()=>{await checkAdmin();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
   else{isAdmin=false;currentRole='user';serverWallet=10000;st.bal=serverWallet;info()}
-  saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
+  saveProfile();if(currentUser)closeWelcomeGate();else showWelcomeAuth();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
  });
  if(!supabaseClient){console.error('Supabase client unavailable: SDK failed to load');return;}
-  supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
+  supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(currentUser)closeWelcomeGate();else showWelcomeAuth();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>{console.warn('Session restore failed',err);showWelcomeAuth()});
 }
 
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
@@ -890,6 +879,7 @@ $('accountTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(!b
 $('openAccountFromPanel').onclick=()=>showPage('account');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['account','rating','achievements','missions','wheel'].includes(document.body.dataset.page))showPage('trade')});
 saveProfile();
+if(!supabaseClient)showWelcomeAuth();
 // Initialize route after auth and wheel modules are ready.
 (function initDocumentRoute(){
  const page=document.body.dataset.page||'trade';
@@ -902,7 +892,7 @@ saveProfile();
 
 /* Старую небезопасную локальную админ-панель отключили. */
 
-A.forEach((a,i)=>loadMarket(i));
+loadMarket(st.cur);
 setInterval(tick,1000);
 </script>
 <div id="tradeplus-docs-footer" style="padding:18px 12px;text-align:center;border-top:1px solid rgba(160,160,190,.18);font-size:12px;color:#a9abc2"><a href="documents.html#offer">Оферта</a> · <a href="documents.html#terms">Пользовательское соглашение</a> · <a href="documents.html#privacy">Конфиденциальность</a> · <a href="documents.html#demo">Правила учебного режима</a></div></body>
