@@ -375,7 +375,7 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
     <div class="welcome-credit-label sponsor-label">СПОНСОР ПРОЕКТА</div>
     <div class="welcome-name">Алексей Ланцев</div>
     <div class="welcome-divider"></div>
-    <button id="welcomeEnter" class="welcome-enter">ВОЙТИ НА ПЛАТФОРМУ <span>→</span></button>
+    <button id="welcomeEnter" class="welcome-enter" type="button" onclick="(function(){var s=document.getElementById('welcomeScreen');if(s){s.style.opacity='0';s.style.pointerEvents='none';setTimeout(function(){s.remove()},250)}})()">ВОЙТИ НА ПЛАТФОРМУ <span>→</span></button>
     <div class="welcome-foot">Желаем удачи и отличного настроения!</div>
   </div>
 </div>
