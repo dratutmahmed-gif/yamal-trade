@@ -171,3 +171,8 @@ begin
   where r.ticket_id=p_ticket_id order by r.created_at;
 end;
 $function$;
+
+
+-- Ensure PostgREST can expose the RPC functions to authenticated clients.
+grant usage on schema public to authenticated;
+notify pgrst, 'reload schema';

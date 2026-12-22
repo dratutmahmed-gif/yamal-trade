@@ -6,18 +6,41 @@ alter table public.user_roles drop constraint if exists user_roles_role_check;
 alter table public.user_roles add constraint user_roles_role_check
   check (role in ('dev','admin','helper'));
 
--- Bootstrap the site owner as the root DEV. The account must already exist in Auth.
+-- Bootstrap both approved developer accounts. Both accounts must already exist in Supabase Auth.
+-- The exact email addresses are intentionally listed here; no client-side role override is used.
 insert into public.user_roles(user_id, role)
-select id, 'dev' from auth.users
-where lower(email) = lower('lncvsrrgej@gmail.com')
+select id, 'dev'
+from auth.users
+where lower(email) in (
+  lower('lncvsergej@gmail.com'),
+  lower('comp345401@gmail.com')
+)
 on conflict (user_id) do update set role = 'dev';
 
--- Revoke the previous, mistyped bootstrap address so only the corrected account remains DEV.
+-- Remove the earlier mistyped bootstrap addresses, if they were assigned by a previous draft.
 delete from public.user_roles ur
 using auth.users au
 where ur.user_id = au.id
-  and lower(au.email) = lower('lncvsergej@gmail.com')
-  and lower(au.email) <> lower('lncvsrrgej@gmail.com');
+  and lower(au.email) in (
+    lower('lncvsrrgej@gmail.com'),
+    lower('lncvsergej@gmail.com')
+  )
+  and lower(au.email) not in (
+    lower('lncvsergej@gmail.com'),
+    lower('comp345401@gmail.com')
+  );
+
+-- Show whether both accounts were found and promoted. A missing account must be created
+-- in Supabase Authentication first, then this migration can be run again.
+select
+  requested.email,
+  case when au.id is null then 'NOT_FOUND_IN_AUTH' else coalesce(ur.role, 'NO_ROLE') end as assigned_role
+from (values
+  ('lncvsergej@gmail.com'),
+  ('comp345401@gmail.com')
+) as requested(email)
+left join auth.users au on lower(au.email) = lower(requested.email)
+left join public.user_roles ur on ur.user_id = au.id;
 
 create or replace function public.admin_manage_player(p_user_id uuid,p_action text,p_value text default '') returns jsonb
 language plpgsql security definer set search_path=public,auth as $$

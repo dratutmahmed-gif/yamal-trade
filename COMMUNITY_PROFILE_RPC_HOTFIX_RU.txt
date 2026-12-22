@@ -1,0 +1,20 @@
+ИСПРАВЛЕНИЕ ОШИБКИ get_my_community_profile
+
+На скриншоте браузер сообщает, что PostgREST не видит public.get_my_community_profile() в schema cache.
+Это обычно означает, что COMMUNITY_PROFILE_NICKNAME_AVATAR.sql не был выполнен в том Supabase-проекте, к которому подключён сайт, либо схема API ещё не обновилась.
+
+Что сделать:
+1. Supabase Dashboard -> SQL Editor -> New query.
+2. Откройте и полностью выполните COMMUNITY_PROFILE_NICKNAME_AVATAR.sql из этого проекта.
+3. Убедитесь, что запрос завершился без ошибок. В конце миграция отправляет NOTIFY pgrst, 'reload schema'.
+4. В SQL Editor проверьте наличие функции:
+   select n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)
+   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+   where n.nspname='public' and p.proname in ('get_my_community_profile','save_my_community_profile','read_global_chat_with_profiles','list_public_players_with_profiles');
+5. Откройте community.html и сделайте Ctrl+Shift+R.
+
+Ожидаемые функции: get_my_community_profile() без аргументов; save_my_community_profile(p_nickname text, p_avatar_path text); read_global_chat_with_profiles(); list_public_players_with_profiles().
+
+Клиентские вызовы no-argument RPC теперь передают пустой объект {} явно. Это устраняет неоднозначность аргументов, но не создаёт серверные функции: SQL-миграция обязательна.
+
+Не отключайте RLS и не используйте service_role key в браузере.

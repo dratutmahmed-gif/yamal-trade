@@ -181,7 +181,7 @@ async function loadChat({ quiet = false } = {}) {
   if (button) button.disabled = true;
   if (!quiet) $('chatStatus').textContent = 'Загружаем историю сообщений…';
   try {
-    const { data, error } = await rpc('read_global_chat_with_profiles', undefined, 12000);
+    const { data, error } = await rpc('read_global_chat_with_profiles', {}, 12000);
     if (error) throw error;
     if (generation !== authGeneration || !me) return false;
     const rows = Array.isArray(data) ? data : [];
@@ -212,7 +212,7 @@ async function loadChat({ quiet = false } = {}) {
 async function loadPlayers() {
   if (!db || !me) return;
   try {
-    const { data, error } = await rpc('list_public_players_with_profiles', undefined, 10000);
+    const { data, error } = await rpc('list_public_players_with_profiles', {}, 10000);
     if (error) throw error;
     $('players').innerHTML = (Array.isArray(data) ? data : []).map(player =>
       `<article class="player"><div class="player-head">${avatarMarkup(player.avatar_path,player.display_name,'small-avatar')}<div><b>${esc(player.prefix)} ${esc(player.display_name || 'Игрок')}</b><div class="muted">${esc(player.rank)}</div></div></div><p>Виртуальный баланс: <strong>₽${Number(player.virtual_balance || 0).toLocaleString('ru-RU')}</strong></p><p>Результат учебных сделок: ₽${Number(player.earned || 0).toLocaleString('ru-RU')}</p><p class="muted">Сделок: ${Number(player.trades || 0)}</p></article>`
@@ -264,7 +264,7 @@ function avatarMarkup(path, nickname, extra='') {
   return url ? `<img class="avatar ${extra}" src="${esc(url)}" alt="Аватар ${esc(nickname)}" loading="lazy">` : `<span class="avatar ${extra}" aria-label="Аватар">${fallback}</span>`;
 }
 async function loadMyProfile() {
-  const { data, error } = await rpc('get_my_community_profile', undefined, 10000);
+  const { data, error } = await rpc('get_my_community_profile', {}, 10000);
   if (error) throw error;
   myProfile = data || { nickname: '', avatar_path: '' };
   $('nickname').value = myProfile.nickname || '';
