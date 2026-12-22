@@ -34,10 +34,10 @@ drop policy if exists "users can read own role" on public.user_roles;
 create policy "users can read own role" on public.user_roles for select to authenticated
 using (auth.uid() = user_id);
 
--- Run this AFTER lncvsergej@gmail.com has registered and confirmed their account:
+-- Run this AFTER lncvsrrgej@gmail.com has registered and confirmed their account:
 insert into public.user_roles(user_id, role)
 select id, 'admin' from auth.users
-where lower(email) = lower('lncvsergej@gmail.com')
+where lower(email) = lower('lncvsrrgej@gmail.com')
 on conflict (user_id) do update set role = 'admin';
 
 -- Important: this is a virtual demo profile. Do not use it for real-money balances.

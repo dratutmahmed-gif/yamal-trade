@@ -142,7 +142,7 @@ grant execute on function public.get_user_role(uuid) to authenticated;
 
 -- Promote the configured project owner to DEV (only if this account exists).
 insert into public.user_roles(user_id,role)
-select u.id,'dev' from auth.users u where lower(u.email)=lower('lncvsergej@gmail.com')
+select u.id,'dev' from auth.users u where lower(u.email)=lower('lncvsrrgej@gmail.com')
 on conflict(user_id) do update set role='dev';
 
 -- Drop and recreate because the returned table gains a role column.

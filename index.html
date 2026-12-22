@@ -814,7 +814,7 @@ let supabaseClient=null,accountPane='profile',serverWallet=10000,authBusy=false;
 try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(err){console.error('Supabase init failed',err)}
 const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
 let cloudSaveTimer=null, isAdmin=false, playerDataReady=false;
-const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsergej@gmail.com';
+const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsrrgej@gmail.com';
 function saveProfile(){
  const authCta=$('openAccountFromPanel');if(authCta)authCta.textContent=currentUser?'Открыть аккаунт':'Войти / создать аккаунт';
  const el=$('profileLabel');
