@@ -94,3 +94,22 @@ grant execute on function public.send_global_chat(text) to authenticated;
 -- No direct client inserts. RPC performs the authenticated-user check.
 revoke insert, update, delete on public.global_chat from anon, authenticated;
 grant select on public.global_chat to authenticated;
+
+
+-- Enable INSERT notifications for Supabase Realtime when the standard publication exists.
+-- Safe to re-run; does not alter or remove existing publication members.
+do $realtime$
+begin
+  if exists (
+    select 1 from pg_publication where pubname = 'supabase_realtime'
+  ) and not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'global_chat'
+  ) then
+    execute 'alter publication supabase_realtime add table public.global_chat';
+  end if;
+end;
+$realtime$;
