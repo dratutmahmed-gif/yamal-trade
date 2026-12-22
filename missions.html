@@ -774,7 +774,7 @@ renderAssets();sync();info();lists();draw();
 
 /* Главные разделы приложения: рулетка, терминал и кабинет. */
 function showPage(name){
- const routes={trade:'trade.html',wheel:'bonus.html',account:'account.html',rating:'rating.html',achievements:'achievements.html',missions:'missions.html'};
+ const routes={trade:'trade.html',wallet:'wallet.html',wheel:'bonus.html',account:'account.html',rating:'rating.html',achievements:'achievements.html',missions:'missions.html'};
  const target=routes[name]||'trade.html';
  if(location.pathname.split('/').pop()!==target) location.href=target;
 }
