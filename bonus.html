@@ -866,7 +866,7 @@ async function checkAdmin(){
  isAdmin=false;if(!currentUser||!supabaseClient)return;
  const {data,error}=await supabaseClient.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
  if(error){console.warn('Admin role lookup:',error);return}
- isAdmin=data?.role==='admin';
+ isAdmin=['admin','dev'].includes(data?.role);
 }
 async function renderAdminPanel(){
  const pane=$('adminPane');if(!pane)return;
@@ -889,7 +889,7 @@ $('adminClose').addEventListener('click',()=>$('adminModal').classList.remove('s
 $('adminPane').addEventListener('click',async e=>{const b=e.target.closest('[data-admin]');if(!b)return;if(!isAdmin)return;const id=b.dataset.id,action=b.dataset.admin,input=$('adminPane').querySelector(`.admin-value[data-id="${id}"]`),rank=$('adminPane').querySelector(`.admin-rank[data-id="${id}"]`);let value=input?.value?.trim()||'';if(action==='set_rank')value=rank?.value||'Новичок';if(action==='ban'&&!confirm('Заблокировать этого игрока?'))return;b.disabled=true;const {error}=await supabaseClient.rpc('admin_manage_player',{p_user_id:id,p_action:action,p_value:value});b.disabled=false;if(error){toast('Ошибка: '+error.message,'#f07178');return}toast('Действие выполнено','#a78bfa');await renderAdminPanel();});
 
 $('accountPane').addEventListener('click',async e=>{
- if(e.target.closest('#openAdminPanel')){$('adminModal').classList.add('show');await renderAdminPanel();return}
+ if(e.target.closest('#openAdminPanel')){location.href='admin.html';return}
 
  const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
  if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;playerDataReady=false;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
@@ -1079,7 +1079,7 @@ setInterval(tick,1000);
   </section>
   <section id="sbpPayStep" hidden>
    <div class="sbp-pay-layout">
-    <div class="sbp-qr" aria-label="QR-код с сообщением о статусе оплаты"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARoAAAEaAQAAAADmyKUXAAACyUlEQVR4nO2aTa7bMAyEPz0ZyFK+QY4i36BHKnoz+ii5gbwMQGO6oJx21xY14KfgGYFhxLMgwZ8ZUk7ij9f68WcMfIG+QCeD1pRSmtnndQK2FPd9XveUUkqX2HQiSJLDrQHrRHWg2O2xUCTZNTadB9pTAva5PudKsZSWfeZ5F6xpvsims0F6LBMrW4L19ljyI11v0/+CptdTAm3ffEMwUaFeZdN5ICST5MXU8GJeLDcokuRFkkn2GQ3/a1BKaYL9bvHX827Ous8rW0ppucamc0DouHKrAEW5kRv+69XQsVvZljSvsFLkrPtdFE3Fpm25yqaTQL3uJOWGWn0FMcKXh6+7GlrFi6W7TawOudXn3bJsn6+x6SQQEawsc3rIJDk1N7KUWx05dkhBAUZ3zboAK1KDMnRmIlmWqdWIHcVyq1DDr8F7JuquIUmNfLjp4NQ8vncOWVLDwYs5NaRLlsHodSe16kVejPIbO0hOSLKhvTMvyq2qkSWo8Qy1x3Rw76B6CR8PEm84NX6je+fFcqteggVqbjUyk2LjZ6aimaghKWg94ijZ+Gyu3Miy6JYx3MXdyxvwnY76UkyvaoR6CRkzuHcWM/hvCRm0Tm5Vb5CZQW193ukTa2Ts+GxuESAvUqsUyw0vFjQxvooWhFYRRcArUYHB+e4DkH7cHmkC3xY1bo+F7XunvKtsOgfUeyalc3fQQc9Sqr8Dm1e1qq6+yOrS5TXJfkbD/2UCOqYD86P0vL8auu7o/b/VmFVjFMpBC62+AyPIADWORYoOUmB8rdLpO8solo+htSux4feZcfZa97kCzziBZXXYZ8bfZ77OgGKrSVfRvMcEZA5+pGK4GT2T4TftL+8MoKgLsN42bfDzu1+xi4QMwakGRVA1ds/8gFiFQbF9ZmLNj7TPsRYjzfUam84BxU4MerlZloIaQoMNPr2mr+/EvkCfEvQTC0fov8SgamwAAAAASUVORK5CYII=" alt="Оплата ещё не произведена. Ожидайте подтверждения" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+    <div class="sbp-qr" aria-label="QR-код с сообщением о статусе оплаты"><img src="assets/ozon-test-qr.webp" alt="Оплата ещё не произведена. Ожидайте подтверждения" style="width:100%;height:100%;object-fit:contain;display:block"></div>
     <div class="sbp-pay-info">
      <div class="sbp-status">ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ</div>
      <div class="sbp-sum" id="sbpShownAmount">1 000 ₽</div>
