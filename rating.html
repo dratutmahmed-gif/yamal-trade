@@ -1,1 +1,1034 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="Trade+ — демонстрационная учебная платформа с виртуальными средствами."><title>Рейтинг участников — Trade+</title><link rel="stylesheet" href="assets/style.css"></head><body><header class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">T+</span><span>TRADE+<small>LEARN • PRACTICE • IMPROVE</small></span></a><nav class="nav"><a class="" href="index.html">Обзор</a><a class="" href="trade.html">Терминал</a><a class="" href="account.html">Профиль</a><a class="" href="community.html">Сообщество</a><a class="" href="bonus.html">Бонусы</a><a class="" href="missions.html">Задания</a><a class="active" href="rating.html">Рейтинг</a><a class="" href="achievements.html">Достижения</a><a class="" href="documents.html">Документы</a></nav><div class="topright"><span class="status">● УЧЕБНЫЙ РЕЖИМ</span><span class="avatar">T</span></div></div></header><main class="shell page"><div class="heading"><div><div class="eyebrow">LEADERBOARD</div><h1>Рейтинг участников</h1><p class="sub">Сравнивай учебную активность, а не денежные результаты.</p></div><div class="tag" data-mode>БЕТА · ДЕМО</div></div><section class="card"><div class="row"><div><h2 class="section-title">Таблица активности</h2><p class="sub">В этой автономной версии рейтинг демонстрационный и не связан с реальными доходами.</p></div><span class="tag">DEMO</span></div><div class="table-wrap"><table class="table"><thead><tr><th>Место</th><th>Участник</th><th>Уровень</th><th>Учебный опыт</th></tr></thead><tbody><tr><td>01</td><td>MarketLearner</td><td>Практик</td><td>1 240 XP</td></tr><tr><td>02</td><td>BlueChart</td><td>Исследователь</td><td>980 XP</td></tr><tr><td>03</td><td>DemoTrader</td><td>Новичок</td><td>640 XP</td></tr><tr><td>—</td><td>Ты</td><td>Новичок</td><td>— XP</td></tr></tbody></table></div></section></main><footer class="footer"><div class="shell row"><span>TRADE+ · Учебный симулятор</span><span>Все балансы и операции виртуальные · Не является брокерской платформой</span></div></footer><script src="assets/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Trade+ — Учебный торговый терминал</title>
+<meta name="claude:search" content="Trade+ — учебный торговый терминал с реальными рыночными котировками и виртуальным портфелем.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0f1626;--p:#17203a;--p2:#1e2a4a;--ln:#2a3758;--tx:#e8edf8;--mu:#8a98b8;--up:#2bc275;--dn:#ee4a52;--ac:#f5a524;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--p);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+@media(max-width:600px){header{gap:7px;padding:9px}.logo{font-size:16px}.bal{padding:5px 9px}.bal b{font-size:15px}.demo{font-size:10px}.feed{font-size:10px}}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px}
+.logo small{font-weight:600;color:var(--ac)}
+.sp{flex:1}
+.demo{background:#2a3a66;color:#b9c8f0;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.bal{background:var(--p2);border:1px solid var(--ln);border-radius:10px;padding:6px 14px}
+.bal span{display:block;color:var(--mu);font-size:11px}
+.bal b{font-size:18px}
+.btn{background:var(--ac);color:#1b1300;font-weight:800;padding:10px 16px;border-radius:10px}
+.btn.g{background:var(--p2);color:var(--tx);border:1px solid var(--ln);font-weight:600}
+.main{display:grid;grid-template-columns:200px minmax(0,1fr) 290px;gap:12px;padding:12px;height:calc(100vh - 68px);min-height:680px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px}
+.assets{padding:8px;overflow:auto}
+.assets h3{font-size:12px;color:var(--mu);font-weight:600;padding:6px 8px}
+.as{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px;border-radius:8px;text-align:left;gap:10px}
+.as:hover{background:var(--p2)}
+.as.on{background:var(--p2);box-shadow:inset 3px 0 var(--ac)}
+.as b{display:block;font-size:13px}.as i{font-style:normal;font-size:12px;color:var(--mu)}
+.as em{font-style:normal;font-weight:800;color:var(--up);font-size:13px}
+.center{display:flex;flex-direction:column;gap:12px;min-width:0}
+.chartbox{flex:1;min-height:340px;display:flex;flex-direction:column;overflow:hidden}
+.chartbox.full{position:fixed;inset:0;z-index:40;border-radius:0;padding-top:env(safe-area-inset-top,0px);height:auto}
+.ct{display:flex;gap:8px;padding:8px;flex-wrap:wrap;border-bottom:1px solid var(--ln)}
+.seg{display:flex;background:var(--p2);border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{padding:6px 10px;font-size:12px;font-weight:600;color:var(--mu)}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--ln);color:var(--ac)}
+.cw{position:relative;flex:1;min-height:0}
+.tb{position:absolute;left:14px;top:8px;z-index:2;pointer-events:none}
+.tb b{font-size:16px;margin-right:8px}.tb span{font-size:22px;font-weight:800}
+.tb small{display:block;font-size:12px;font-weight:600}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.trades{height:200px;display:flex;flex-direction:column}
+.tabs{display:flex;gap:4px;padding:8px 8px 0}
+.tabs button{padding:7px 14px;border-radius:8px;color:var(--mu);font-weight:600}
+.tabs button.on{background:var(--p2);color:var(--tx)}
+.list{overflow:auto;padding:8px;flex:1}
+.row{display:grid;grid-template-columns:1.3fr .8fr .8fr .9fr .8fr;gap:8px;padding:8px;border-bottom:1px solid var(--ln);align-items:center;font-size:13px}
+.stat{display:flex;gap:18px;padding:4px 8px 8px;color:var(--mu);font-size:12px;flex-wrap:wrap}.stat b{color:var(--tx)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}
+.empty{color:var(--mu);text-align:center;padding:26px 8px}
+.panel{padding:14px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.lbl{color:var(--mu);font-size:12px;margin-bottom:6px}
+.amt{display:flex;background:var(--p2);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.amt button{width:44px;font-size:20px;color:var(--mu)}
+.amt button:hover{background:var(--ln)}
+.amt input{flex:1;min-width:0;background:none;border:0;color:var(--tx);text-align:center;font:800 18px Manrope,sans-serif}
+.chips,.dur{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chips{margin-top:6px}
+.chips button,.dur button{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:7px 0;font-size:12px;font-weight:600}
+.dur button.on{border-color:var(--ac);color:var(--ac)}
+.profit{background:var(--p2);border-radius:10px;padding:12px;text-align:center;font-size:12px}
+.profit b{display:block;font-size:26px;color:var(--up)}
+.go{display:grid;gap:10px}
+.go button{padding:16px;border-radius:12px;font-weight:800;font-size:16px;color:#fff;display:flex;justify-content:space-between;transition:transform .1s,filter .15s}
+.go button:hover{filter:brightness(1.1)}.go button:active{transform:scale(.97)}
+.u{background:var(--up)}.d{background:var(--dn)}
+.note{color:var(--mu);font-size:11px;text-align:center;margin-top:auto}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;padding:12px 20px;border-radius:12px;font-weight:800;transition:.3s;z-index:90;background:var(--p2);border:1px solid var(--ln);pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){
+.main{grid-template-columns:1fr;height:auto;min-height:0}
+.assets{display:flex;overflow-x:auto;padding:6px}.assets h3{display:none}
+.as{width:auto;flex:none}
+.chartbox{height:420px;flex:none}.chartbox.full{height:auto}
+.row{grid-template-columns:1.2fr .8fr .8fr .9fr}.row>:nth-child(5){display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Trade+ 3.0 — account & progression */
+.profile-btn{background:var(--p2);border:1px solid var(--ln);padding:9px 13px;border-radius:10px;font-weight:800}
+.profile-btn:hover{border-color:var(--ac);color:var(--ac)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(3,7,18,.78);backdrop-filter:blur(8px);z-index:120;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.show{display:flex}
+.account-modal{width:min(760px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--p);border:1px solid var(--ln);border-radius:18px;box-shadow:0 24px 80px #0009}
+.modal-head{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid var(--ln)}
+.modal-head h2{font-size:20px}.modal-close{margin-left:auto;background:var(--p2);border:1px solid var(--ln);border-radius:9px;padding:7px 11px}
+.modal-tabs{display:flex;gap:6px;padding:12px 16px;overflow:auto;border-bottom:1px solid var(--ln)}
+.modal-tabs button{white-space:nowrap;padding:9px 12px;border-radius:9px;color:var(--mu);font-weight:700}
+.modal-tabs button.active{background:var(--p2);color:var(--ac)}
+.modal-content{padding:18px}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-card{background:var(--p2);border:1px solid var(--ln);border-radius:13px;padding:15px}
+.account-card small{color:var(--mu);display:block;margin-bottom:5px}
+.account-card strong{font-size:23px}
+.account-form{display:grid;gap:10px;max-width:440px}
+.account-form input{width:100%;padding:12px;background:var(--p2);border:1px solid var(--ln);border-radius:9px;color:var(--tx);font:inherit}
+.account-action{background:var(--ac);color:#1b1300;padding:11px 15px;border-radius:9px;font-weight:800}
+.account-secondary{background:var(--p2);border:1px solid var(--ln);padding:10px 13px;border-radius:9px}
+.rank-row,.achievement-row,.mission-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--ln)}
+.rank-num{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--p2);font-weight:800}
+.rank-row .muted,.achievement-row small,.mission-row small{color:var(--mu);display:block}
+.progress-track{height:7px;background:#10182b;border-radius:9px;overflow:hidden;margin-top:8px}
+.progress-track span{display:block;height:100%;background:var(--ac);border-radius:9px}
+.status-pill{margin-left:auto;color:var(--up);font-size:12px;font-weight:800}
+@media(max-width:600px){.account-grid{grid-template-columns:1fr}.modal-backdrop{padding:8px}.account-modal{max-height:92vh}.modal-content{padding:13px}.modal-head{padding:14px}}
+
+
+/* Winter / New Year theme */
+:root{
+  --ac:#f3c45b;
+  --winter:#8ed8ff;
+  --holiday-red:#e65b65;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(44,116,157,.20),transparent 38%),
+    radial-gradient(ellipse at 90% 8%,rgba(32,111,85,.16),transparent 34%),
+    var(--bg);
+}
+header{
+  position:relative;
+  overflow:hidden;
+  border-bottom-color:rgba(142,216,255,.28);
+  background:linear-gradient(105deg,#14243a 0%,#17203a 52%,#1b2c3d 100%);
+}
+header:before{
+  content:"";
+  position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,#e65b65,#f3c45b,#55bd83,#8ed8ff,#e65b65);
+  background-size:220% 100%;
+  animation:holidayGlow 9s linear infinite;
+}
+@keyframes holidayGlow{to{background-position:220% 0}}
+.logo small{color:#f3c45b}
+.logo svg rect{fill:#f3c45b}
+.demo{
+  background:rgba(73,153,190,.16);
+  color:#bfeaff;
+  border:1px solid rgba(142,216,255,.22);
+}
+.card{
+  box-shadow:0 10px 30px rgba(0,0,0,.12);
+  border-color:rgba(142,216,255,.14);
+}
+.btn:not(.g),.account-action{background:linear-gradient(135deg,#f7d77e,#e9ad43)}
+.btn.g,.profile-btn{border-color:rgba(142,216,255,.22)}
+.as.on{box-shadow:inset 3px 0 #f3c45b,0 0 18px rgba(243,196,91,.08)}
+.seg button.on,.modal-tabs button.active{color:#f3c45b}
+.dur button.on{border-color:#f3c45b;color:#f3c45b}
+#snowfall{
+  position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;
+}
+.snowflake{
+  position:absolute;top:-24px;color:#e8f7ff;opacity:.72;
+  text-shadow:0 0 8px rgba(174,226,255,.75);
+  animation:snowDrop linear infinite;
+  user-select:none;
+}
+@keyframes snowDrop{
+  0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}
+  10%{opacity:.8}
+  90%{opacity:.65}
+  100%{transform:translate3d(35px,110vh,0) rotate(250deg);opacity:0}
+}
+.holiday-banner{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:7px 12px;text-align:center;
+  color:#d9f2ff;font-size:12px;font-weight:700;letter-spacing:.15px;
+  background:linear-gradient(90deg,rgba(24,75,91,.65),rgba(40,75,75,.58),rgba(24,75,91,.65));
+  border-bottom:1px solid rgba(142,216,255,.16);
+}
+.holiday-banner span{color:#f3d17a}
+.holiday-banner .spark{color:#a7e4ff}
+@media(max-width:600px){
+  .holiday-banner{font-size:10px;padding:7px 8px}
+  #snowfall{opacity:.65}
+}
+@media(prefers-reduced-motion:reduce){
+  .snowflake,header:before{animation:none!important}
+}
+
+/* Opening credits screen */
+.welcome-screen{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  padding:22px;background:radial-gradient(ellipse at 50% 25%,rgba(38,100,124,.42),transparent 55%),
+  linear-gradient(145deg,rgba(7,14,27,.98),rgba(14,29,44,.98));
+  backdrop-filter:blur(12px);
+}
+.welcome-card{
+  width:min(440px,100%);padding:36px 28px 28px;text-align:center;position:relative;overflow:hidden;
+  border:1px solid rgba(142,216,255,.28);border-radius:24px;
+  background:linear-gradient(155deg,rgba(27,48,68,.98),rgba(15,27,45,.98));
+  box-shadow:0 24px 90px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.06);
+  animation:welcomeIn .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.welcome-card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,#e65b65,#f3c45b,#55bd83,#8ed8ff)}
+.welcome-snow{color:#bcecff;font-size:19px;letter-spacing:13px;margin:0 0 17px 13px}
+.welcome-logo{font-size:30px;font-weight:800;letter-spacing:3px;color:#f5f7fb}
+.welcome-logo span{color:#f3c45b}
+.welcome-tag{margin-top:7px;color:#9bdcf8;font-size:10px;font-weight:800;letter-spacing:3px}
+.welcome-divider{height:1px;margin:24px auto;width:72%;background:linear-gradient(90deg,transparent,rgba(142,216,255,.4),transparent)}
+.welcome-credit-label{color:#91a9bd;font-size:10px;font-weight:800;letter-spacing:2px}
+.welcome-name{margin-top:5px;color:#fff;font-size:21px;font-weight:800}
+.sponsor-label{margin-top:21px}
+.welcome-enter{width:100%;margin-top:2px;padding:14px 18px;border-radius:12px;
+  background:linear-gradient(110deg,#f6d77f,#e8ad43);color:#18202a;font-weight:800;
+  box-shadow:0 8px 24px rgba(232,173,67,.2)}
+.welcome-enter span{padding-left:8px;font-size:18px}
+.welcome-enter:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.welcome-foot{margin-top:16px;color:#93a9ba;font-size:11px}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.welcome-card{padding:31px 22px 24px}.welcome-logo{font-size:26px}.welcome-name{font-size:19px}}
+
+
+/* Usability polish */
+button{transition:filter .15s,transform .15s,border-color .15s}
+button:disabled{opacity:.55;cursor:not-allowed}
+header{position:sticky;top:0;z-index:60}
+.main{max-width:1800px;margin:0 auto}
+.assets,.panel,.trades,.chartbox{box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.panel{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px)}
+#adminModal .account-modal{max-width:820px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-box{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:14px;min-width:0}
+.admin-box h3{font-size:14px;margin-bottom:10px}
+.admin-box input{width:100%;padding:11px;background:#10182b;border:1px solid var(--ln);border-radius:8px;color:var(--tx);font:inherit;margin:5px 0 9px}
+.admin-box button{padding:10px 12px;border-radius:8px;background:var(--ac);color:#1b1300;font-weight:800}
+.admin-table{width:100%;border-collapse:collapse;font-size:12px}
+.admin-table td,.admin-table th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--ln)}
+.admin-table th{color:var(--mu);font-weight:600}
+.admin-muted{color:var(--mu);font-size:11px;line-height:1.5}
+@media(max-width:900px){header{position:relative}.panel{position:static;max-height:none}.main{padding:8px;gap:8px}.assets{border-radius:10px}.chartbox{height:clamp(300px,58vh,470px)}.trades{height:220px}}
+@media(max-width:560px){header{gap:6px}.demo{order:3}.feed{order:4;width:100%}.sp{display:none}.bal{margin-left:auto}.profile-btn,.btn{padding:8px 10px;font-size:12px}.main{padding:7px}.admin-grid{grid-template-columns:1fr}.admin-table{font-size:11px}.row{font-size:11px;gap:4px;padding:7px 4px}}
+
+/* TRADE+ — premium product redesign */
+:root{--bg:#080d16;--p:#101927;--p2:#152235;--ln:rgba(184,198,218,.13);--tx:#f3f6fb;--mu:#91a0b5;--ac:#d8b46a;--up:#39c995;--dn:#f07178}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(61,94,126,.23),transparent 50%),#080d16;color:var(--tx);letter-spacing:.005em}
+header{min-height:76px;padding:12px clamp(14px,3vw,42px);gap:18px;background:rgba(9,16,27,.91);border-bottom:1px solid rgba(216,180,106,.17);backdrop-filter:blur(18px);box-shadow:0 12px 40px #0003}
+.logo{font-size:20px;letter-spacing:.04em}.logo small{color:var(--ac);text-transform:uppercase;letter-spacing:.14em;font-size:10px}
+.logo svg rect{fill:var(--ac)}
+.primary-nav{display:flex;align-items:center;gap:5px;padding:4px;background:rgba(255,255,255,.035);border:1px solid var(--ln);border-radius:13px}
+.nav-link{padding:10px 15px;border-radius:9px;color:#aab7c9;font-weight:800;font-size:12px;white-space:nowrap;transition:.2s}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.05)}.nav-link.active{color:#f6dfad;background:linear-gradient(135deg,rgba(216,180,106,.19),rgba(216,180,106,.07));box-shadow:inset 0 0 0 1px rgba(216,180,106,.22)}
+.demo{background:rgba(57,201,149,.09);border:1px solid rgba(57,201,149,.17);color:#8fe0bf;letter-spacing:.07em;font-size:9px}
+.bal{background:linear-gradient(145deg,#17263a,#101a29);border:1px solid rgba(216,180,106,.22);border-radius:12px;padding:7px 14px;min-width:132px}.bal span{font-size:9px;text-transform:uppercase;letter-spacing:.12em}.bal b{font-size:17px;color:#f5dfad}
+.btn,.profile-btn{border-radius:10px}.btn:not(.g),.account-action{background:linear-gradient(135deg,#e6ca8e,#bd9450);color:#17130b;box-shadow:0 6px 20px rgba(189,148,80,.15)}
+.btn.g,.profile-btn{background:rgba(255,255,255,.035);border:1px solid var(--ln);color:#c3cede}.btn.g:hover,.profile-btn:hover{border-color:rgba(216,180,106,.42);color:#f6dfad}
+.holiday-banner{background:rgba(16,28,43,.62);border-bottom:1px solid rgba(216,180,106,.1);color:#b4c3d5;letter-spacing:.04em}.holiday-banner span{color:var(--ac)}
+.main{max-width:1760px;grid-template-columns:220px minmax(0,1fr) 300px;gap:16px;padding:22px clamp(12px,2.4vw,36px);height:calc(100vh - 130px);min-height:700px}
+.card{background:linear-gradient(155deg,rgba(19,31,48,.98),rgba(12,21,34,.98));border:1px solid rgba(178,198,220,.12);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025)}
+.assets{padding:12px}.assets h3{padding:9px 10px 12px;text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:#8292a8}.as{padding:12px;border-radius:10px}.as:hover{background:rgba(255,255,255,.045)}.as.on{background:linear-gradient(90deg,rgba(216,180,106,.12),rgba(216,180,106,.025));box-shadow:inset 2px 0 var(--ac)}.as b{font-size:12px}.as i{font-size:11px}.as em{color:var(--ac)}
+.center{gap:15px}.chartbox{min-height:380px}.ct{padding:11px;gap:7px;border-color:var(--ln)}.seg{background:#0d1725;border-color:var(--ln);border-radius:9px}.seg button{font-size:10px;padding:8px 10px}.seg button.on{background:rgba(216,180,106,.14);color:#f1d89e}.cw{background:radial-gradient(ellipse at 50% 100%,rgba(40,76,102,.12),transparent 65%)}
+.trades{height:220px}.tabs{padding:10px 12px 0}.tabs button{font-size:11px}.tabs button.on{background:rgba(216,180,106,.12);color:#f2d89e}.row{border-color:rgba(178,198,220,.09);font-size:11px;padding:10px}.stat{font-size:11px}
+.panel{padding:18px;gap:18px}.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.11em}.amt{background:#0b1522;border-color:var(--ln);border-radius:11px}.amt input{font-size:17px}.chips button,.dur button{background:#0e1928;border-color:var(--ln);border-radius:9px}.dur button.on{background:rgba(216,180,106,.1);border-color:var(--ac);color:#f3d89e}.profit{background:linear-gradient(145deg,rgba(57,201,149,.08),rgba(255,255,255,.025));border:1px solid rgba(57,201,149,.13);border-radius:12px}.profit b{color:#71dfb2}.go button{border-radius:11px;padding:15px;font-size:14px}.u{background:linear-gradient(120deg,#1d9e78,#36c994)}.d{background:linear-gradient(120deg,#b84d5a,#ed747c)}.note{font-size:10px;line-height:1.6}
+.page-view{display:none}.page-view.active{display:block}.main.page-view.active{display:grid}
+#rouletteView,#accountModal{max-width:1120px;margin:34px auto 70px;padding:0 18px}#rouletteView.active{display:block}
+#rouletteView .account-modal,#accountModal .account-modal{width:100%;max-width:none;max-height:none;overflow:visible;background:linear-gradient(145deg,#121f31,#0d1726);border:1px solid rgba(216,180,106,.2);border-radius:22px;box-shadow:0 28px 80px #0005}
+#rouletteView .modal-head,#accountModal .modal-head{padding:24px 28px;border-color:var(--ln)}#rouletteView .modal-head h2,#accountModal .modal-head h2{font-size:22px;letter-spacing:-.03em}#rouletteView .modal-head small,#accountModal .modal-head small{font-size:11px}
+#rouletteView .modal-close,#accountModal .modal-close{display:none}
+#rouletteView .modal-content,#accountModal .modal-content{padding:26px 30px 32px}
+.wheel-content{background:radial-gradient(ellipse at 50% 30%,rgba(216,180,106,.075),transparent 48%);border-radius:0 0 22px 22px}
+.wheel-stage{position:relative;width:min(400px,88vw);margin:4px auto 20px}.wheel-pointer{position:absolute;z-index:3;top:-2px;left:50%;transform:translateX(-50%) rotate(180deg);font-size:32px;color:#f2d69a;text-shadow:0 3px 12px #000;filter:drop-shadow(0 0 7px rgba(216,180,106,.6))}
+#wheelVisual{border:10px solid #d5b16c!important;box-shadow:0 0 0 5px rgba(216,180,106,.13),0 25px 65px #0009,inset 0 0 20px #0008!important;background:conic-gradient(#9b3d4c 0 15%,#d4ad62 15% 30%,#246d61 30% 45%,#315b83 45% 60%,#67477f 60% 75%,#9a623b 75% 90%,#9b3d4c 90% 100%)!important}
+#wheelVisual>div{background:radial-gradient(circle at 35% 30%,#24364a,#0d1725)!important;border-color:#e4c783!important;box-shadow:0 8px 25px #0008;font-size:17px!important;letter-spacing:.1em}
+#wheelSpin{max-width:390px;padding:16px 24px;font-size:12px;letter-spacing:.13em;border-radius:12px}
+#wheelResult{font-size:14px;font-weight:800;color:#f0d69b!important;min-height:28px!important}
+#accountTabs{padding:14px 22px;border-color:var(--ln)}#accountTabs button{font-size:11px}#accountTabs button.active{background:rgba(216,180,106,.13);color:#f1d69b}
+.account-card,.admin-box{background:rgba(255,255,255,.025);border-color:var(--ln);border-radius:14px}.account-card strong{color:#f3dfb2}.account-form input,.admin-box input{background:#0b1522;border-color:var(--ln);border-radius:10px}.account-secondary{background:rgba(255,255,255,.04);border:1px solid var(--ln);border-radius:9px}.progress-track{background:#0a1421}.progress-track span{background:linear-gradient(90deg,#bd9450,#f0d69b)}
+#adminModal .account-modal{background:#101b2a;border-color:rgba(216,180,106,.2)}#toast{background:#152438;border-color:rgba(216,180,106,.22);box-shadow:0 10px 35px #0007}
+.welcome-card{background:linear-gradient(150deg,#17283c,#0d1725);border-color:rgba(216,180,106,.28)}.welcome-card:before{background:linear-gradient(90deg,#7c5c2c,#e7cb8f,#7c5c2c)}.welcome-logo span{color:#dfbd78}.welcome-tag{color:#b5c5d6}.welcome-enter{background:linear-gradient(110deg,#e8cf99,#bc9553);color:#17130b}
+@media(max-width:1000px){header{gap:10px}.primary-nav{order:5;width:100%;justify-content:center}.main{height:auto;min-height:0;grid-template-columns:1fr}.assets{display:flex;gap:4px;overflow-x:auto}.assets h3{display:none}.as{min-width:120px}.panel{position:static;max-height:none}.chartbox{height:clamp(340px,55vh,520px);flex:none}}
+@media(max-width:600px){header{padding:10px;gap:8px}.logo{font-size:17px}.primary-nav{order:10;justify-content:stretch}.nav-link{flex:1;padding:10px 6px;font-size:11px}.bal{margin-left:auto;min-width:110px;padding:6px 9px}.bal b{font-size:15px}.demo{display:none}.main{padding:10px;gap:10px}.chartbox{height:390px}.ct{gap:5px}.seg button{padding:7px 8px;font-size:9px}.trades{height:210px}#rouletteView,#accountModal{margin:18px auto 45px;padding:0 9px}#rouletteView .modal-head,#accountModal .modal-head{padding:18px 16px}#rouletteView .modal-content,#accountModal .modal-content{padding:20px 14px 24px}.account-grid{grid-template-columns:1fr 1fr}.account-card strong{font-size:19px}.admin-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.nav-link,#wheelVisual{transition:none!important}}
+
+
+/* Premium polish: promo, currency, tactile feedback */
+.currency-note{color:#91a9bd;font-size:10px;letter-spacing:.2px}
+.promo-card{margin-top:16px;padding:16px;border:1px solid rgba(243,196,91,.25);border-radius:14px;background:linear-gradient(130deg,rgba(243,196,91,.10),rgba(30,42,74,.72))}
+.promo-card h3{font-size:15px;margin-bottom:5px}.promo-card p{color:var(--mu);font-size:12px;margin-bottom:12px}
+.promo-line{display:flex;gap:8px}.promo-line input{flex:1;min-width:0;padding:12px;background:#10182b;border:1px solid var(--ln);border-radius:9px;color:var(--tx);font:800 14px Manrope,sans-serif;text-transform:uppercase;letter-spacing:1px}
+.promo-line button{padding:0 16px;border-radius:9px;background:linear-gradient(135deg,#f7d77e,#e9ad43);color:#1b1300;font-weight:800}
+.promo-foot{font-size:11px;color:var(--mu);margin-top:9px}
+.nav-link{padding:9px 13px;border:1px solid transparent;border-radius:10px;color:var(--mu);font-weight:800}
+.nav-link.active{background:rgba(243,196,91,.12);border-color:rgba(243,196,91,.25);color:#f3c45b}
+.btn:active,.nav-link:active,.account-action:active{transform:translateY(1px) scale(.98)}
+@media(max-width:600px){.primary-nav{order:5;width:100%;display:flex}.primary-nav .nav-link{flex:1;padding:8px 5px}.promo-line button{padding:0 11px}}
+
+/* TRADE+ — violet premium terminal */
+:root{--bg:#090713;--p:#120e20;--p2:#1b1530;--ln:rgba(190,166,255,.16);--tx:#f7f4ff;--mu:#a59ab9;--ac:#a78bfa;--up:#45d6a2;--dn:#ff718b;color-scheme:dark}
+body{background:radial-gradient(ellipse at 18% -12%,rgba(124,83,226,.24),transparent 42%),radial-gradient(ellipse at 90% 12%,rgba(77,49,145,.18),transparent 35%),#090713;color:var(--tx)}
+header{background:rgba(13,9,25,.92);border-bottom-color:rgba(167,139,250,.2)}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.06em}.logo svg{filter:drop-shadow(0 5px 16px rgba(142,103,255,.32))}.brand-plus{color:#c4adff;font-weight:900;margin-left:1px}.logo small{color:#c4adff}
+.logo,.welcome-logo{background:linear-gradient(100deg,#fff 8%,#d8c9ff 35%,#a78bfa 58%,#eee8ff 78%,#fff);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:brandShine 5s linear infinite}
+.logo svg{background:none}.logo .brand-plus{color:#bda2ff}
+@keyframes brandShine{to{background-position:220% center}}
+.primary-nav{background:rgba(167,139,250,.055);border-color:var(--ln)}.nav-link{color:#b6a9d0}.nav-link.active{color:#e5d9ff;background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(113,75,202,.08));box-shadow:inset 0 0 0 1px rgba(167,139,250,.25)}
+.demo,.practice-pill{background:rgba(69,214,162,.09);border:1px solid rgba(69,214,162,.2);color:#8ceac7}
+.bal{background:linear-gradient(145deg,#21183a,#151024);border-color:rgba(167,139,250,.28)}.bal b{color:#e1d5ff}
+.btn:not(.g),.account-action{background:linear-gradient(115deg,#c5afff,#875ce8 58%,#7047d1);color:#fff;box-shadow:0 8px 24px rgba(121,82,214,.22)}
+.btn.g,.profile-btn,.account-secondary{background:rgba(255,255,255,.035);border-color:var(--ln)}
+.holiday-banner{background:rgba(22,15,39,.8);border-color:rgba(167,139,250,.12);color:#c4b8dc}.holiday-banner span{color:#c4adff}
+.card{background:linear-gradient(155deg,rgba(24,18,42,.98),rgba(14,11,26,.98));border-color:rgba(190,166,255,.14);box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.025)}
+.as.on{background:linear-gradient(90deg,rgba(167,139,250,.16),rgba(167,139,250,.025));box-shadow:inset 2px 0 #a78bfa}.as em{color:#c4adff}
+.seg{background:#100c1e;border-color:var(--ln)}.seg button.on,.dur button.on,.tabs button.on{color:#d8c9ff;background:rgba(167,139,250,.16)}
+.cw{background:radial-gradient(ellipse at 50% 100%,rgba(117,78,199,.13),transparent 65%)}
+.amt{background:#100c1e;border-color:var(--ln)}.chips button,.dur button{background:#171128;border-color:var(--ln)}
+.profit{background:linear-gradient(145deg,rgba(69,214,162,.08),rgba(167,139,250,.035));border-color:rgba(69,214,162,.16)}.profit b{color:#75e4ba}
+.u{background:linear-gradient(120deg,#168e70,#38c995)}.d{background:linear-gradient(120deg,#b83e68,#ed7189)}
+.welcome-screen{background:radial-gradient(ellipse at 50% 25%,rgba(104,67,190,.36),transparent 55%),linear-gradient(145deg,rgba(8,5,18,.99),rgba(19,12,37,.99))}.welcome-card{background:linear-gradient(150deg,#21183a,#100b20);border-color:rgba(167,139,250,.32)}.welcome-card:before{background:linear-gradient(90deg,#6542c4,#d7c5ff,#8a62e8,#6542c4)}.welcome-logo span{color:#c4adff}.welcome-tag{color:#bda7f5}.welcome-enter{background:linear-gradient(110deg,#c5afff,#8055df);color:#fff}
+#rouletteView .account-modal,#accountModal .account-modal{background:linear-gradient(145deg,#1b1430,#100b1d);border-color:rgba(167,139,250,.23)}#wheelVisual{border-color:#a78bfa!important;background:conic-gradient(#6542c4 0 16.66%,#9b7be8 16.66% 33.33%,#39275f 33.33% 50%,#7652bf 50% 66.66%,#b79aff 66.66% 83.33%,#49316f 83.33% 100%)!important}#wheelVisual>div{background:radial-gradient(circle at 35% 30%,#342454,#100b1d)!important;border-color:#bda2ff!important}
+.account-card,.admin-box{background:rgba(167,139,250,.045);border-color:var(--ln)}.account-card strong{color:#ded2ff}.account-form input{background:#100c1e;border-color:var(--ln)}.progress-track span{background:linear-gradient(90deg,#7652bf,#c4adff)}#toast{background:#21183a;border-color:rgba(167,139,250,.25)}
+.trade-panel{gap:15px!important}.terminal-heading{display:flex;align-items:center;justify-content:space-between}.terminal-heading h3{font-size:19px;margin-top:3px}.eyebrow{font-size:9px;font-weight:900;letter-spacing:.18em;color:#bda2ff}.practice-pill{font-size:9px;font-weight:900;letter-spacing:.1em;padding:6px 9px;border-radius:30px}.selected-market{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(167,139,250,.07);border:1px solid var(--ln)}.selected-market>div{display:grid;gap:2px;min-width:0}.selected-market b{font-size:13px}.selected-market small{font-size:10px;color:var(--mu)}.selected-market strong{margin-left:auto;font-size:13px;color:#d7c8ff}.market-dot{width:9px;height:9px;border-radius:50%;background:#45d6a2;box-shadow:0 0 12px #45d6a277}.chips{grid-template-columns:repeat(5,minmax(0,1fr))}.chips button{font-size:10px;padding:8px 2px}.dur button{font-size:10px;padding:9px 2px}.go button{display:grid;grid-template-columns:22px 1fr;align-items:center;text-align:left;column-gap:8px}.go button span{font-size:13px}.go button small{grid-column:2;font-size:10px;opacity:.82;font-weight:600}.note{line-height:1.55}.auth-layout{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}.auth-intro{padding:12px 4px}.auth-intro h3{font-size:25px;letter-spacing:-.04em;margin:10px 0}.auth-benefit{margin-top:24px;line-height:2.2;color:#c7b6ef;font-size:12px}.account-form label{font-size:11px;font-weight:800;color:#c8bcdf}.auth-message{min-height:22px}.auth-disclaimer{font-size:10px;line-height:1.5;color:#85799d}.text-link{color:#c4adff;text-align:left;font-size:11px;font-weight:800}.account-form .account-action,.account-form .account-secondary{width:100%}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.trade-panel{position:static;max-height:none}}
+@media(max-width:650px){.auth-layout{grid-template-columns:1fr;gap:18px}.auth-intro h3{font-size:21px}.primary-nav{order:5;width:100%}.nav-link{flex:1;padding:9px 5px;font-size:10px}.trade-panel{padding:14px!important}.main{min-height:0}}
+@media(prefers-reduced-motion:reduce){.logo,.welcome-logo{animation:none!important}}
+
+
+/* Trade+ Purple identity + performance */
+:root{--bg:#0b0815;--p:#151027;--p2:#21183a;--ln:#39295b;--tx:#f3efff;--mu:#a99cbe;--up:#39d6a0;--dn:#ff647d;--ac:#a78bfa;color-scheme:dark}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(124,80,220,.17),transparent 42%),radial-gradient(ellipse at 90% 12%,rgba(79,43,143,.16),transparent 38%),var(--bg)}
+header{background:rgba(19,14,35,.96);border-bottom-color:rgba(167,139,250,.24);backdrop-filter:blur(16px)}
+header:before{background:linear-gradient(90deg,#6d43cf,#bda2ff,#7c4dce,#6d43cf);background-size:220% 100%}
+.logo{letter-spacing:-.04em}.logo svg rect{fill:#8158db}.logo .brand-plus,.welcome-logo span{color:#bda2ff!important}
+.logo{animation:brandHue 7s ease-in-out infinite alternate}
+@keyframes brandHue{from{filter:drop-shadow(0 0 0 rgba(167,139,250,0))}to{filter:drop-shadow(0 0 10px rgba(167,139,250,.34))}}
+.demo{background:rgba(167,139,250,.12);color:#d8c9ff;border-color:rgba(167,139,250,.24)}
+.btn:not(.g),.account-action,.welcome-enter{background:linear-gradient(115deg,#c5adff,#875be0 55%,#6d45c4);color:#fff;box-shadow:0 8px 25px rgba(125,82,213,.18)}
+.btn.g,.profile-btn,.account-secondary{border-color:rgba(167,139,250,.25)}
+.as.on{box-shadow:inset 3px 0 #bda2ff,0 0 18px rgba(167,139,250,.08)}
+.seg button.on,.modal-tabs button.active,.dur button.on{color:#cbb8ff;border-color:#a78bfa}
+.holiday-banner{background:linear-gradient(90deg,rgba(67,43,111,.5),rgba(30,21,51,.5));color:#e4d9ff;border-color:rgba(167,139,250,.15)}
+.welcome-screen{background:radial-gradient(ellipse at 50% 25%,rgba(108,67,188,.32),transparent 55%),linear-gradient(145deg,rgba(9,6,18,.99),rgba(20,13,38,.99))}
+.welcome-card{border-color:rgba(167,139,250,.3);background:linear-gradient(155deg,#211638,#100c1e)}
+.welcome-card:before{background:linear-gradient(90deg,#7146c7,#bda2ff,#7d52d5)}
+.welcome-tag{color:#c5adff}.welcome-snow{color:#cbb8ff}.welcome-divider{background:linear-gradient(90deg,transparent,rgba(167,139,250,.45),transparent)}
+.card{border-color:rgba(167,139,250,.14)}
+/* True document navigation: each section has its own URL and browser history entry. */
+.page-view{display:none!important}.main.page-view.active{display:grid!important}.page-view.active{display:block!important}
+body[data-page="trade"] #tradeView,body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,body[data-page="rating"] #accountModal,body[data-page="achievements"] #accountModal,body[data-page="missions"] #accountModal{display:block!important}
+body[data-page="trade"] #tradeView{display:grid!important}
+body[data-page="trade"] #rouletteView,body[data-page="trade"] #accountModal,body[data-page="wheel"] #tradeView,body[data-page="wheel"] #accountModal,body[data-page="account"] #tradeView,body[data-page="account"] #rouletteView,body[data-page="rating"] #tradeView,body[data-page="rating"] #rouletteView,body[data-page="achievements"] #tradeView,body[data-page="achievements"] #rouletteView,body[data-page="missions"] #tradeView,body[data-page="missions"] #rouletteView{display:none!important}
+body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,body[data-page="rating"] #accountModal,body[data-page="achievements"] #accountModal,body[data-page="missions"] #accountModal{display:block!important}
+.primary-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.nav-link{padding:9px 12px;border-radius:9px;color:var(--mu);font-weight:800;font-size:12px;text-decoration:none;white-space:nowrap}.nav-link:hover,.nav-link.active{background:rgba(167,139,250,.13);color:#d6c5ff}
+@media(max-width:650px){.primary-nav{order:5;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.nav-link{padding:9px 4px;text-align:center;font-size:10px}.main{height:auto}}
+
+/* Trade+ chart polish */
+.chartbox{background:linear-gradient(180deg,rgba(17,27,43,.98),rgba(9,16,28,.99));border:1px solid rgba(160,180,210,.16);border-radius:16px}
+.chartbox canvas{filter:drop-shadow(0 3px 8px rgba(110,145,255,.12))}
+.ct{background:rgba(255,255,255,.018);align-items:center}
+.seg button{transition:all .18s ease}
+.seg button.on{box-shadow:0 0 0 1px rgba(180,150,255,.28),0 4px 16px rgba(130,90,230,.16)}
+.as{transition:background .16s ease,transform .16s ease}
+.as:hover{transform:translateX(2px)}
+.price-line,.chart-price{font-variant-numeric:tabular-nums}
+
+/* Dual-account switcher: compact exchange-style header */
+.account-switch{display:flex;align-items:center;gap:3px;padding:4px;background:rgba(12,18,32,.9);border:1px solid rgba(160,180,210,.18);border-radius:12px}
+.account-switch button{border:0;border-radius:8px;padding:8px 11px;background:transparent;color:var(--mu);font:800 11px inherit;cursor:pointer;white-space:nowrap}
+.account-switch button.active{background:linear-gradient(135deg,#7954d8,#5a3ab2);color:#fff;box-shadow:0 3px 12px rgba(100,70,200,.22)}
+.account-switch button[data-mode="real"].active{background:linear-gradient(135deg,#168d70,#11634f)}
+.account-switch-note{font-size:9px;color:var(--mu);text-align:center;margin-top:3px}
+@media(max-width:650px){.account-switch{order:4;width:100%;justify-content:center}.account-switch button{flex:1}.bal{order:3}}
+
+
+/* Separate visible demo and real-mode balance cards */
+.balance-pair{display:flex;align-items:stretch;gap:8px}
+.balance-card{min-width:145px;display:flex;flex-direction:column;gap:4px;text-align:left;padding:9px 12px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:linear-gradient(145deg,#21183a,#151024);color:#e8e2ff;cursor:pointer;font:inherit;transition:.18s}
+.balance-card .balance-name{font-size:10px;font-weight:900;letter-spacing:.1em}
+.balance-card .balance-name small{display:block;font-size:8px;opacity:.72;letter-spacing:.06em;margin-top:2px}
+.balance-card b{font-size:17px;font-variant-numeric:tabular-nums;color:#e1d5ff}
+.balance-card .balance-caption{font-size:8px;color:#a9a0c4}
+.balance-card.real-card{border-color:rgba(52,190,145,.22);background:linear-gradient(145deg,#122f2a,#101e20)}
+.balance-card.real-card b{color:#9ce7cb}
+.balance-card.active{outline:2px solid #a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+.balance-card.real-card.active{outline-color:#35bd91}
+@media(max-width:650px){.balance-pair{order:3;width:100%}.balance-card{min-width:0;flex:1;padding:8px}.balance-card b{font-size:15px}.balance-card .balance-caption{font-size:7px}}
+
+
+/* SBP deposit preview: demo only */
+.sbp-open-btn{border:1px solid rgba(112,164,255,.35);background:linear-gradient(135deg,#203b63,#182743);color:#eaf2ff;border-radius:11px;padding:10px 13px;font-weight:800;cursor:pointer}.sbp-modal{position:fixed;inset:0;z-index:9999;background:rgba(5,8,18,.78);display:none;align-items:center;justify-content:center;padding:16px}.sbp-modal.show{display:flex}.sbp-box{width:min(430px,100%);background:#151b2b;border:1px solid rgba(140,170,230,.25);border-radius:18px;padding:22px;color:#eef3ff;box-shadow:0 24px 80px #0009}.sbp-box h2{margin:0 0 8px;font-size:21px}.sbp-box p{color:#aebbd2;font-size:13px;line-height:1.5}.sbp-box label{display:block;font-size:12px;color:#b9c5dc;margin:15px 0 6px}.sbp-box input{width:100%;box-sizing:border-box;padding:13px;border-radius:10px;border:1px solid #394761;background:#0d1422;color:white;font-size:17px}.sbp-actions{display:flex;gap:9px;margin-top:16px}.sbp-actions button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:800;cursor:pointer}.sbp-primary{background:#83aefb;color:#101a2d}.sbp-secondary{background:#29354a;color:#e5edff}.sbp-notice{margin-top:13px;padding:11px;border-radius:10px;background:#282719;color:#f4df9a;font-size:12px;line-height:1.45}
+
+.sbp-wide{max-width:560px}.sbp-pay-layout{display:flex;gap:20px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.sbp-qr{width:190px;height:190px;flex:0 0 190px;background:repeating-conic-gradient(#101827 0% 25%,#f5f7fb 0% 50%) 0 0/18px 18px;border:10px solid #fff;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden}
+.sbp-qr:before{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 35%,#fff 35% 65%,transparent 65%);opacity:.7}
+.sbp-qr span{position:relative;background:#fff;color:#111827;font-weight:1000;text-align:center;padding:9px 13px;border:2px solid #111827;transform:rotate(-12deg);font-size:15px;line-height:1.2}
+.sbp-qr-pattern{position:absolute;inset:8px;border:3px dashed #111827}
+.sbp-pay-info{flex:1;min-width:190px}.sbp-status{font-size:11px;font-weight:900;letter-spacing:.06em;color:#e8c875}
+.sbp-sum{font-size:30px;font-weight:900;margin:8px 0}.sbp-hint{font-size:12px!important;color:#f0d48a!important}
+</style>
+</head>
+<body data-page="rating">
+
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="tpGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bda2ff"/><stop offset="1" stop-color="#7547e8"/></linearGradient></defs><rect width="36" height="36" rx="11" fill="url(#tpGrad)"/><path d="M7 24l7-8 5 4 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="8" r="2" fill="#fff"/></svg>Trade<span class="brand-plus">+</span></div>
+  <span class="demo">УЧЕБНЫЙ СИМУЛЯТОР · ВИРТУАЛЬНЫЕ СРЕДСТВА</span>
+  <span id="feed" class="feed wait">Подключение рынка…</span>
+  <nav class="primary-nav" aria-label="Главная навигация">
+    <a class="nav-link" data-page="trade" href="trade.html">↗ Терминал</a>
+    <a class="nav-link" data-page="wallet" href="wallet.html">▣ Кошелёк</a>
+    <a class="nav-link" data-page="wheel" href="bonus.html">✦ Бонусы</a>
+    <a class="nav-link" data-page="account" href="account.html">♙ Аккаунт</a>
+    <a class="nav-link" data-page="rating" href="rating.html">★ Рейтинг</a>
+    <a class="nav-link" href="community.html">☻ Сообщество</a>
+  </nav>
+
+  <div class="balance-pair" aria-label="Счета и балансы">
+    <button type="button" class="balance-card beta-card" data-mode="beta" id="headerBeta">
+      <span class="balance-name">БЕТА <small>ДЕМО</small></span>
+      <b id="betaBal">₽15 000</b>
+      <small class="balance-caption">Виртуальные средства</small>
+    </button>
+    <button type="button" class="balance-card real-card" data-mode="real" id="headerReal">
+      <span class="balance-name">РЕАЛЬНЫЙ</span>
+      <b id="realBal">₽10 000</b>
+      <small class="balance-caption">Реальные деньги не используются</small>
+    </button>
+  </div>
+  <a class="sbp-open-btn" id="sbpOpenBtn" href="sbp.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">＋ Пополнить · СБП</a>
+  <div class="bal" style="display:none"><span>Активный виртуальный баланс</span><b id="bal">₽15 000</b><small class="currency-note">RUB · демо</small></div>
+  <button class="btn g" id="sound" aria-pressed="true">◖ Звук</button>
+  
+  
+</header>
+<div class="holiday-banner"><span>❄</span> ЗИМНИЙ СЕЗОН <span class="spark">✦</span> Пусть новый год принесёт новые достижения! <span>🎄</span></div>
+<div class="main page-view active" id="tradeView">
+  <aside class="card assets"><h3>Активы</h3><div id="al" style="display:contents"></div></aside>
+  <section class="center">
+    <div class="card chartbox" id="cb">
+      <div class="ct">
+        <div class="seg" id="ty"><button data-c="candle">Свечи</button><button data-c="ha">Heikin Ashi</button><button data-c="bar">Бары</button><button data-c="line">Линия</button><button data-c="area">Область</button></div>
+        <div class="seg" id="tf"><button data-f="60">1м</button><button data-f="300">5м</button><button data-f="900">15м</button><button data-f="3600">1ч</button></div>
+        <div class="seg" id="ind"><button data-i="sma">SMA</button><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button></div>
+        <div class="seg"><button id="zo" aria-label="Уменьшить">−</button><button id="zi" aria-label="Увеличить">+</button><button id="fs" aria-label="Во весь экран">⛶</button></div>
+      </div>
+      <div class="cw"><div class="tb"><b id="an"></b><span id="ap"></span><small id="oh"></small></div><canvas id="cv"></canvas></div>
+    </div>
+    <div class="card trades">
+      <div class="tabs"><button class="on" data-t="o">Открытые</button><button data-t="h">История</button></div>
+      <div class="list" id="ls"></div>
+    </div>
+  </section>
+  <aside class="card panel trade-panel">
+    <div class="terminal-heading"><div><span class="eyebrow">TRADE TERMINAL</span><h3>Новая сделка</h3></div><span class="practice-pill">● DEMO</span></div>
+    <div class="selected-market"><span class="market-dot"></span><div><b id="terminalAsset">BTC/RUB</b><small>Рыночный актив</small></div><strong id="terminalPrice">—</strong></div>
+    <div><div class="lbl">Сумма сделки</div><div class="amt"><button id="m" aria-label="Уменьшить сумму">−</button><input id="am" type="number" min="1" step="1" value="1000" inputmode="numeric"><button id="pl" aria-label="Увеличить сумму">+</button></div><div class="chips"><button data-a="500">500 ₽</button><button data-a="1000">1 000 ₽</button><button data-a="5000">5 000 ₽</button><button data-a="max">MAX</button></div></div>
+    <div><div class="lbl">Время сделки</div><div class="dur" id="du"><button data-s="30">30 сек</button><button data-s="60">1 мин</button><button data-s="180">3 мин</button><button data-s="300">5 мин</button></div></div>
+    <div class="profit"><span id="pc">Потенциальный результат</span><b id="pf">+₽820</b><small id="ex">Закрытие —</small></div>
+    <div class="go"><button class="u" id="bu">▲ <span>ВЫШЕ</span><small>Рост цены</small></button><button class="d" id="bd">▼ <span>НИЖЕ</span><small>Снижение цены</small></button></div>
+    <p class="note">Только учебная симуляция. Сделки используют виртуальные средства и не являются финансовыми операциями.</p>
+    <button class="account-secondary" id="openAccountFromPanel">Войти / создать аккаунт</button>
+  </aside>
+</div>
+<div id="snowfall" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<div class="page-view" id="rouletteView" style="display:none" aria-hidden="true">
+ <section class="account-modal" style="max-width:520px">
+  <div class="modal-head"><div><h2 id="wheelTitle">Колесо удачи</h2><small class="mu">Призы начисляются только на виртуальный демо-баланс</small></div><button class="modal-close" id="wheelClose">Закрыть ✕</button></div>
+  <div class="modal-content wheel-content" style="text-align:center">
+   <div class="wheel-stage"><div class="wheel-pointer">◆</div><div id="wheelVisual" style="width:min(340px,78vw);height:min(340px,78vw);margin:8px auto 18px;border-radius:50%;border:8px solid #f3c45b;background:conic-gradient(#e65b65 0 15%,#f3c45b 15% 30%,#2d8d79 30% 45%,#376c9c 45% 60%,#8a5bb5 60% 75%,#c47a3b 75% 90%,#e65b65 90% 100%);box-shadow:0 12px 35px #0008;display:grid;place-items:center;position:relative;transition:transform 4s cubic-bezier(.12,.75,.15,1)">
+    <div style="width:72%;height:72%;border-radius:50%;background:#17203a;border:3px solid #f3c45b;display:grid;place-items:center;padding:18px;font-weight:800;font-size:19px">TRADE<br><span style="color:#bda2ff">LUCKY +</span></div>
+   </div></div>
+   <p class="mu" style="margin-bottom:12px">Главный приз — <b style="color:#bda2ff">₽100</b> (шанс 1%).</p>
+   <button class="account-action" id="wheelSpin" style="width:100%">КРУТИТЬ КОЛЕСО</button>
+   <p id="wheelResult" class="mu" style="margin-top:14px;min-height:22px">Удачи!</p>
+   <p class="mu" style="font-size:11px;margin-top:8px">Это игровая механика демо-платформы. Реальные деньги не используются.</p>
+  </div>
+ </section>
+</div>
+
+<div class="page-view account-page" id="accountModal" role="region" aria-labelledby="accountTitle">
+ <section class="account-modal">
+  <div class="modal-head"><div><h2 id="accountTitle">Личный кабинет</h2><small class="mu">Профиль и прогресс демо-режима</small></div><button class="modal-close" id="profileClose">Закрыть ✕</button></div>
+  <nav class="modal-tabs" id="accountTabs">
+   <button data-pane="profile" class="active">Профиль</button><button data-pane="achievements">Достижения</button><button data-pane="missions">Задания</button><button data-pane="leaderboard">Рейтинг</button>
+  </nav>
+  <div class="modal-content" id="accountPane"></div>
+ </section>
+</div>
+
+<div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+ <section class="account-modal">
+  <div class="modal-head"><div><h2 id="adminTitle">⚙ Панель администратора</h2><small class="mu" id="adminSubtitle">Вход администратора</small></div><button class="modal-close" id="adminClose">Закрыть ✕</button></div>
+  <div class="modal-content" id="adminPane">
+   <p class="mu">Панель доступна только аккаунту с ролью admin в таблице user_roles. Доступ проверяется Supabase RLS.</p>
+  </div>
+ </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script>
+
+// Безопасное отображение пользовательского текста в HTML.
+function VescapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+// Совместимость с местами, где используется имя escapeHtml.
+function escapeHtml(value) { return VescapeHtml(value); }
+/* Decorative snowfall only; it does not affect charts or trading simulation. */
+(function makeSnow(){
+  const layer=document.getElementById('snowfall');
+  if(!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const symbols=['❄','✦','❅'];
+  for(let i=0;i<24;i++){
+    const flake=document.createElement('span');
+    flake.className='snowflake';
+    flake.textContent=symbols[i%symbols.length];
+    flake.style.left=(Math.random()*100)+'%';
+    flake.style.fontSize=(9+Math.random()*12)+'px';
+    flake.style.animationDuration=(9+Math.random()*13)+'s';
+    flake.style.animationDelay=(-Math.random()*20)+'s';
+    layer.appendChild(flake);
+  }
+})();
+const A=[
+{n:'BTC/USDT',symbol:'BTCUSDT',p:0,v:100,d:2,pay:82},
+{n:'ETH/USDT',symbol:'ETHUSDT',p:0,v:10,d:2,pay:82},
+{n:'BNB/USDT',symbol:'BNBUSDT',p:0,v:5,d:2,pay:80},
+{n:'SOL/USDT',symbol:'SOLUSDT',p:0,v:2,d:2,pay:84},
+{n:'XRP/USDT',symbol:'XRPUSDT',p:0,v:.02,d:4,pay:85},
+{n:'DOGE/USDT',symbol:'DOGEUSDT',p:0,v:.005,d:5,pay:80},
+{n:'ADA/USDT',symbol:'ADAUSDT',p:0,v:.3,d:4,pay:82},
+{n:'AVAX/USDT',symbol:'AVAXUSDT',p:0,v:1,d:2,pay:83},
+{n:'LINK/USDT',symbol:'LINKUSDT',p:0,v:1,d:2,pay:82},
+{n:'DOT/USDT',symbol:'DOTUSDT',p:0,v:1,d:2,pay:81},
+{n:'TRX/USDT',symbol:'TRXUSDT',p:0,v:.1,d:4,pay:80},
+{n:'LTC/USDT',symbol:'LTCUSDT',p:0,v:1,d:2,pay:82},
+{n:'BCH/USDT',symbol:'BCHUSDT',p:0,v:1,d:2,pay:80},
+{n:'ETC/USDT',symbol:'ETCUSDT',p:0,v:1,d:2,pay:80},
+{n:'SHIB/USDT',symbol:'SHIBUSDT',p:0,v:.00001,d:7,pay:79},
+{n:'NEAR/USDT',symbol:'NEARUSDT',p:0,v:1,d:2,pay:82},
+{n:'ATOM/USDT',symbol:'ATOMUSDT',p:0,v:1,d:2,pay:81}];
+const TK=1000,$=i=>document.getElementById(i);
+const DEMO_RUB_RATE=90; // фиксированный учебный коэффициент пересчёта USDT→RUB, не биржевой курс
+A.forEach(a=>{a.t=[];a.realCandles=[];a.lastPrice=0;a.lastUpdate=0;a.loaded=false});
+let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
+let currentUser=null;
+let st={bal:15000,betaBalance:15000,realDemoBalance:10000,betaHist:[],realDemoHist:[],betaOpen:[],realDemoOpen:[],accountMode:'beta',open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
+try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.accountMode=r.accountMode==='real'?'real':'beta';st.betaBalance=Math.max(0,Number(r.betaBalance??r.bal??15000)*migrated);st.realDemoBalance=Math.max(0,Number(r.realDemoBalance??10000));st.betaHist=Array.isArray(r.betaHist)?r.betaHist:(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.realDemoHist=Array.isArray(r.realDemoHist)?r.realDemoHist:[];st.betaOpen=Array.isArray(r.betaOpen)?r.betaOpen:(Array.isArray(r.open)?r.open:[]);st.realDemoOpen=Array.isArray(r.realDemoOpen)?r.realDemoOpen:[];st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;st.hist=st.accountMode==='real'?st.realDemoHist:st.betaHist;st.open=st.accountMode==='real'?st.realDemoOpen:st.betaOpen;st.id=Number(r.id)||1;['ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
+if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
+const syncActiveAccount=()=>{if(st.accountMode==='real'){st.realDemoBalance=Number(st.bal)||0;st.realDemoHist=st.hist;st.realDemoOpen=st.open}else{st.betaBalance=Number(st.bal)||0;st.betaHist=st.hist;st.betaOpen=st.open}};
+const serializePlayerState=()=>{syncActiveAccount();return {currencyVersion:2,accountMode:st.accountMode,betaBalance:st.betaBalance,realDemoBalance:st.realDemoBalance,betaHist:st.betaHist.slice(0,100),realDemoHist:st.realDemoHist.slice(0,100),betaOpen:st.betaOpen,realDemoOpen:st.realDemoOpen,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0}};
+const save=()=>{try{if(typeof currentUser==='undefined'||!currentUser){localStorage.setItem('tradeplus_state',JSON.stringify(serializePlayerState()))}else if(typeof queueCloudSave==='function'){queueCloudSave()}}catch(e){console.warn('Player save failed',e)}};save();
+const money=n=>'₽'+Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const rubPrice=(n,d=2)=>money(n*DEMO_RUB_RATE);
+const assetName=a=>a.n.replace('/USDT','/RUB');
+const cur=()=>A[st.cur],last=a=>a.lastPrice||a.t[a.t.length-1]?.p||a.realCandles[a.realCandles.length-1]?.c||0,lastT=a=>a.t[a.t.length-1]?.t||a.realCandles[a.realCandles.length-1]?.t||Date.now();
+const amt=()=>Math.max(1,Math.floor(+$('am').value)||1);
+const fmt=(t,s)=>new Date(t).toLocaleTimeString('ru-RU',s?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{hour:'2-digit',minute:'2-digit'});
+const priceAt=(a,T)=>{for(let i=a.t.length-1;i>=0;i--)if(a.t[i].t<=T)return a.t[i].p;return a.t[0]?.p||last(a)};
+function beep(kind='tap'){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const notes=kind==='win'?[660,880,1100]:kind==='loss'?[260,190]:kind==='spin'?[420,560,720]:kind==='success'?[520,780]:[kind==='tap'?520:460];notes.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=now+i*.075;o.type='sine';o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.94,t+.13);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==='tap'?.025:.055,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+// Ненавязчивый интерфейсный отклик: только после первого взаимодействия пользователя.
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.id!=='sound'&&b.id!=='wheelSpin'&&b.id!=='bu'&&b.id!=='bd'&&b.id!=='adminCredit')beep('tap')},true);
+function feedState(mode,msg){const e=$('feed');e.className='feed '+mode;e.textContent=msg}
+async function loadMarket(i){
+  const a=A[i];
+  try{
+    const res=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+a.symbol+'&interval=1m&limit=500',{cache:'no-store'});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const rows=await res.json();
+    a.realCandles=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
+    a.t=rows.map(k=>({t:Math.min(+k[6],Date.now()),p:+k[4]}));
+    a.lastPrice=+rows[rows.length-1][4];a.loaded=true;a.lastUpdate=Date.now();
+    renderAssets();if(i===st.cur){connectMarket();info();draw()}
+  }catch(err){console.warn('Market data unavailable for '+a.symbol,err);if(i===st.cur)feedState('off','Нет связи с рынком')}
+}
+function connectMarket(){
+  if(marketSocket){marketSocket.close();marketSocket=null}if(klineSocket){klineSocket.close();klineSocket=null}
+  const a=cur();if(!a.loaded){feedState('wait','Загрузка котировок…');return}
+  try{
+    marketSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@trade');
+    marketSocket.onopen=()=>feedState('live','● LIVE · Binance');
+    marketSocket.onmessage=e=>{const d=JSON.parse(e.data),p=+d.p,now=Date.now();a.lastPrice=p;a.lastUpdate=now;const sec=Math.floor(now/1000)*1000,lastPoint=a.t[a.t.length-1];if(lastPoint&&lastPoint.t===sec)lastPoint.p=p;else a.t.push({t:sec,p});if(a.t.length>3000)a.t.splice(0,a.t.length-2500);info();draw()};
+    marketSocket.onerror=()=>feedState('off','Проблема соединения');
+    marketSocket.onclose=()=>{if(st.cur===A.indexOf(a))feedState('wait','Переподключение…')};
+    klineSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@kline_1m');
+    klineSocket.onmessage=e=>{const k=JSON.parse(e.data).k,c={t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c},arr=a.realCandles,lastC=arr[arr.length-1];if(lastC&&lastC.t===c.t)arr[arr.length-1]=c;else arr.push(c);if(arr.length>1000)arr.splice(0,200);draw()};
+  }catch(err){feedState('off','Поток недоступен')}
+}
+
+function toast(t,c){const e=$('toast');e.textContent=t;e.style.color=c;e.classList.add('show');clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* данные графика */
+function cdl(a,f){const ms=f*1000,src=a.realCandles||[],r=[];let c;for(const k of src){const b=Math.floor(k.t/ms)*ms;if(!c||c.t!==b){c={t:b,o:k.o,h:k.h,l:k.l,c:k.c};r.push(c)}else{c.h=Math.max(c.h,k.h);c.l=Math.min(c.l,k.l);c.c=k.c}}return r}
+function ha(r){let po,pc;return r.map((x,i)=>{const c=(x.o+x.h+x.l+x.c)/4,o=i?(po+pc)/2:(x.o+x.c)/2;po=o;pc=c;return{t:x.t,o,c,h:Math.max(x.h,o,c),l:Math.min(x.l,o,c)}})}
+const sma=(v,n)=>v.map((_,i)=>i<n-1?null:v.slice(i-n+1,i+1).reduce((s,x)=>s+x,0)/n);
+const ema=(v,n)=>{let e;const k=2/(n+1);return v.map((x,i)=>e=i?x*k+e*(1-k):x)};
+const sd=(v,m,n)=>v.map((_,i)=>i<n-1?null:Math.sqrt(v.slice(i-n+1,i+1).reduce((s,x)=>s+(x-m[i])**2,0)/n));
+
+/* рендер интерфейса */
+function renderAssets(){$('al').innerHTML=A.map((a,i)=>`<button class="as ${i==st.cur?'on':''}" data-i="${i}"><span><b>${assetName(a)}</b><i id="pr${i}">${a.loaded?rubPrice(last(a),a.d):'Загрузка…'}</i></span><em>${a.pay}%</em></button>`).join('')}
+function info(){
+  const a=cur(),x=amt(),p=last(a);
+  if(st.accountMode==='real')st.realDemoBalance=Number(st.bal)||0;else st.betaBalance=Number(st.bal)||0;$('an').textContent=assetName(a);$('ap').textContent=rubPrice(p,a.d);$('bal').textContent=money(st.bal);if($('betaBal'))$('betaBal').textContent=money(st.betaBalance);if($('realBal'))$('realBal').textContent=money(st.realDemoBalance);if($('terminalAsset'))$('terminalAsset').textContent=assetName(a);if($('terminalPrice'))$('terminalPrice').textContent=a.loaded?rubPrice(p,a.d):'Загрузка…';
+  $('pf').textContent='+'+money(x*a.pay/100);
+  $('pc').textContent='Доход '+a.pay+'% · выплата '+money(x*(1+a.pay/100));
+  $('ex').textContent='Закрытие в '+fmt(Date.now()+st.dur*1000,true);
+  A.forEach((b,i)=>{const e=$('pr'+i);if(e){const q=b.t[b.t.length-2]||b.t[b.t.length-1]||{p:last(b)};e.textContent=b.loaded?rubPrice(last(b),b.d):'…';e.className=last(b)>=q.p?'up':'dn'}});
+}
+function lists(){
+  let h='';
+  if(st.tab=='o'){
+    h=st.open.map(t=>{const a=A[t.a],p=last(a),w=t.dir>0?p>t.e:p<t.e,l=Math.max(0,Math.ceil((t.end-Date.now())/1000));
+      return `<div class="row"><b>${assetName(a)}</b><span class="${t.dir>0?'up':'dn'}">${t.dir>0?'▲ Вверх':'▼ Вниз'}</span><span>${money(t.x)}</span><span class="${w?'up':'dn'}">${w?'+'+money(t.x*t.pay/100):'−'+money(t.x)}</span><span class="mu">${l} с</span></div>`}).join('')||'<div class="empty">Нет открытых сделок. Выберите сумму и направление.</div>';
+  }else{
+    const H=st.hist,w=H.filter(t=>t.r>0).length,pn=H.reduce((s,t)=>s+t.r,0);
+    h=`<div class="stat"><span>Сделок: <b>${H.length}</b></span><span>Побед: <b>${H.length?Math.round(w/H.length*100):0}%</b></span><span>Итог: <b class="${pn>=0?'up':'dn'}">${pn>=0?'+':'−'}${money(Math.abs(pn))}</b></span></div>`+
+    (H.map(t=>`<div class="row"><b>${String(t.n||'').replace('/USDT','/RUB')}</b><span class="${t.dir>0?'up':'dn'}">${t.dir>0?'▲ Вверх':'▼ Вниз'}</span><span>${money(t.x)}</span><span class="${t.r>0?'up':t.r<0?'dn':'mu'}">${t.r>0?'+':t.r<0?'−':''}${money(Math.abs(t.r))}</span><span class="mu">${t.t}</span></div>`).join('')||'<div class="empty">История пуста.</div>');
+  }
+  const L=$('ls');if(L.h!==h){const s=L.scrollTop;L.innerHTML=h;L.h=h;L.scrollTop=s}
+}
+function sync(){
+  document.querySelectorAll('#ty button').forEach(b=>b.classList.toggle('on',b.dataset.c==st.ty));
+  document.querySelectorAll('#tf button').forEach(b=>b.classList.toggle('on',+b.dataset.f==st.tf));
+  document.querySelectorAll('#ind button').forEach(b=>b.classList.toggle('on',!!st.ind[b.dataset.i]));
+  document.querySelectorAll('#du button').forEach(b=>b.classList.toggle('on',+b.dataset.s==st.dur));
+}
+
+/* сделки */
+function trade(dir){
+  const x=amt(),a=cur();
+  if(!a.loaded||!a.lastPrice){toast('Ожидайте загрузки реальных котировок','#ee4a52');return}
+  if(x>st.bal){toast('Недостаточно виртуальных средств для сделки','#ee4a52');return}
+  if(st.open.length>=20){toast('Не больше 20 открытых сделок','#ee4a52');return}
+  st.bal=Math.round((st.bal-x)*100)/100;
+  st.open.push({id:st.id++,a:st.cur,dir,x,e:last(a),st:lastT(a),end:Date.now()+st.dur*1000,pay:a.pay});
+  beep('tap');save();info();lists();draw();
+}
+function settle(){
+  const now=Date.now();let ch=false;
+  st.open=st.open.filter(t=>{
+    if(now<t.end)return true;
+    const a=A[t.a],p=priceAt(a,t.end);let r;
+    const prank=window.tradePlusPrankSettings;
+    if(prank&&prank.enabled){
+      const win=Math.random()*100<Number(prank.win);
+      if(win){r=Math.round(t.x*t.pay)/100;st.bal+=t.x+r}
+      else{r=-t.x}
+    }else if(p===t.e){r=0;st.bal+=t.x}
+    else if(t.dir>0?p>t.e:p<t.e){r=Math.round(t.x*t.pay)/100;st.bal+=t.x+r}
+    else r=-t.x;
+    st.bal=Math.round(st.bal*100)/100;
+    st.hist.unshift({n:a.n,dir:t.dir,x:t.x,r,t:fmt(Date.now(),true)});
+    toast(r>0?'Прибыль +'+money(r):r<0?'Убыток −'+money(t.x):'Возврат '+money(t.x),r>0?'#2bc275':r<0?'#ee4a52':'#8a98b8');beep(r>0?'win':r<0?'loss':'tap');
+    ch=true;return false});
+  if(ch){st.hist=st.hist.slice(0,50);save()}
+}
+function tick(){settle();info();lists();draw()}
+
+/* график */
+const cv=$('cv'),g=cv.getContext('2d');
+function draw(){
+  const a=cur(),f=st.tf,ms=f*1000,R=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;
+  if(!R.width)return;
+  if(cv.width!==Math.round(R.width*dp)||cv.height!==Math.round(R.height*dp)){cv.width=Math.round(R.width*dp);cv.height=Math.round(R.height*dp)}
+  const W=R.width,H=R.height,pw=100,cw=W-pw,top=60,oscH=55,oscCount=(st.ind.rsi?1:0)+(st.ind.macd?1:0),bot=H-22-oscH*oscCount;
+  g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
+  const all=cdl(a,f),d=st.ty==='ha'?ha(all):all,lt=lastT(a),span=(st.vis+4)*ms,tR=lt+4*ms-st.off*ms,t0=tR-span;
+  const X=t=>(t-t0)/span*cw,vc=d.filter(c=>c.t+ms>=t0&&c.t<=tR),ln=st.ty==='line'||st.ty==='area';
+  const vt=ln?a.t.filter(k=>k.t>=t0-ms&&k.t<=tR):[];
+  let mn=Infinity,mx=-Infinity;
+  if(ln)vt.forEach(k=>{mn=Math.min(mn,k.p);mx=Math.max(mx,k.p)});else vc.forEach(c=>{mn=Math.min(mn,c.l);mx=Math.max(mx,c.h)});
+  if(!isFinite(mn)){mn=last(a)-a.v;mx=last(a)+a.v}
+  st.open.forEach(t=>{if(t.a==st.cur){mn=Math.min(mn,t.e);mx=Math.max(mx,t.e)}});
+  const pd=(mx-mn)*.1||a.v;mn-=pd;mx+=pd;
+  const Y=v=>bot-(v-mn)/(mx-mn)*(bot-top);
+  g.font='11px Manrope,sans-serif';g.lineWidth=1;
+  for(let i=0;i<=5;i++){const v=mn+(mx-mn)*i/5,y=Y(v);g.strokeStyle='#1f2b4b';g.beginPath();g.moveTo(0,y);g.lineTo(cw,y);g.stroke();g.fillStyle='#8a98b8';g.fillText((v*DEMO_RUB_RATE).toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽',cw+6,y+4)}
+  const k=[1,2,5,10,15,30,60,120].find(k=>(st.vis+4)/k<=7)||240,sm=k*ms;
+  for(let t=Math.ceil(t0/sm)*sm;t<tR;t+=sm){const x=X(t);g.strokeStyle='#1f2b4b';g.beginPath();g.moveTo(x,top-10);g.lineTo(x,bot);g.stroke();g.fillStyle='#8a98b8';g.fillText(fmt(t,sm<60000),x-22,H-7)}
+  g.save();g.beginPath();g.rect(0,0,cw,bot);g.clip();
+  const bw=Math.max(1,ms/span*cw*.7);
+  if(ln){
+    g.beginPath();vt.forEach((q,i)=>i?g.lineTo(X(q.t),Y(q.p)):g.moveTo(X(q.t),Y(q.p)));
+    g.strokeStyle='#f5a524';g.lineWidth=2;g.lineJoin='round';g.stroke();
+    if(st.ty==='area'&&vt.length){const gr=g.createLinearGradient(0,top,0,bot);gr.addColorStop(0,'rgba(245,165,36,.3)');gr.addColorStop(1,'rgba(245,165,36,0)');g.lineTo(X(vt[vt.length-1].t),bot);g.lineTo(X(vt[0].t),bot);g.fillStyle=gr;g.fill()}
+  }else vc.forEach(c=>{
+    const x=X(c.t+ms/2),u=c.c>=c.o;g.strokeStyle=g.fillStyle=u?'#2bc275':'#ee4a52';g.lineWidth=1.2;g.beginPath();
+    if(st.ty==='bar'){g.moveTo(x,Y(c.h));g.lineTo(x,Y(c.l));g.moveTo(x-bw/2,Y(c.o));g.lineTo(x,Y(c.o));g.moveTo(x,Y(c.c));g.lineTo(x+bw/2,Y(c.c));g.stroke()}
+    else{g.moveTo(x,Y(c.h));g.lineTo(x,Y(c.l));g.stroke();g.fillRect(x-bw/2,Y(Math.max(c.o,c.c)),bw,Math.max(1,Math.abs(Y(c.o)-Y(c.c))))}
+  });
+  const cl=d.map(c=>c.c);
+  const pl=(arr,col,dash)=>{g.beginPath();let s=0;d.forEach((c,i)=>{if(arr[i]==null||c.t+ms<t0||c.t>tR)return;const x=X(c.t+ms/2),y=Y(arr[i]);s?g.lineTo(x,y):g.moveTo(x,y);s=1});g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
+  if(st.ind.sma)pl(sma(cl,20),'#4da3ff');
+  if(st.ind.ema)pl(ema(cl,20),'#c084fc');
+  if(st.ind.bb){const m=sma(cl,20),s=sd(cl,m,20);pl(m,'#7a8bb5',[4,4]);pl(m.map((v,i)=>v==null?null:v+2*s[i]),'#38bdf8');pl(m.map((v,i)=>v==null?null:v-2*s[i]),'#38bdf8')}
+  g.restore();
+  // Отдельные панели осцилляторов RSI и MACD.
+  const calcRSI=(v,n=14)=>v.map((_,i)=>{if(i<n)return null;let up=0,dn=0;for(let j=i-n+1;j<=i;j++){const d=v[j]-v[j-1];if(d>0)up+=d;else dn-=d}return dn===0?100:100-100/(1+up/dn)});
+  const calcMACD=v=>{const e12=ema(v,12),e26=ema(v,26),line=v.map((_,i)=>e12[i]-e26[i]),sig=ema(line,9);return {line,sig,hist:line.map((x,i)=>x-sig[i])}};
+  let oy=bot+22;
+  const drawOsc=(name,values,min,max,color,zeroLines=[])=>{
+    const ph=oscH-8,py=oy;g.fillStyle='rgba(12,20,34,.92)';g.fillRect(0,py,cw,ph);
+    g.strokeStyle='#26344f';g.lineWidth=1;g.strokeRect(0,py,cw,ph);
+    zeroLines.forEach(v=>{const yy=py+ph-(v-min)/(max-min)*ph;g.setLineDash([3,4]);g.beginPath();g.moveTo(0,yy);g.lineTo(cw,yy);g.stroke();g.setLineDash([])});
+    g.beginPath();let started=false;values.forEach((v,i)=>{const c=d[i];if(v==null||!c||c.t+ms<t0||c.t>tR)return;const x=X(c.t+ms/2),y=py+ph-(Math.max(min,Math.min(max,v))-min)/(max-min)*ph;if(started)g.lineTo(x,y);else{g.moveTo(x,y);started=true}});
+    g.strokeStyle=color;g.lineWidth=1.6;g.stroke();g.fillStyle='#aebbd2';g.font='10px Manrope,sans-serif';g.fillText(name,7,py+12);oy+=oscH;
+  };
+  if(st.ind.rsi)drawOsc('RSI 14',calcRSI(cl),0,100,'#d7a4ff',[30,50,70]);
+  if(st.ind.macd){const m=calcMACD(cl);drawOsc('MACD 12·26·9',m.line,-Math.max(...m.line.map(Math.abs),.000001),Math.max(...m.line.map(Math.abs),.000001),'#55c9e8',[0]);}
+
+  st.open.forEach(t=>{
+    if(t.a!=st.cur)return;
+    const y=Y(t.e),w=t.dir>0?last(a)>t.e:last(a)<t.e,c=w?'#2bc275':'#ee4a52',xe=X(t.end),sx=X(t.st);
+    g.setLineDash([6,5]);g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.moveTo(0,y);g.lineTo(cw,y);g.stroke();
+    g.strokeStyle='#8a98b8';if(xe<cw){g.beginPath();g.moveTo(xe,top-10);g.lineTo(xe,bot);g.stroke()}g.setLineDash([]);
+    g.fillStyle=c;g.fillRect(6,y-10,96,20);g.fillStyle='#fff';g.font='700 11px Manrope,sans-serif';g.fillText((t.dir>0?'▲ ':'▼ ')+money(t.x),12,y+4);
+    if(sx>0&&sx<cw){g.fillStyle=c;g.beginPath();g.arc(sx,y,5,0,7);g.fill()}
+  });
+  const lp=last(a),ly=Y(lp),lx=X(lt);
+  g.setLineDash([2,4]);g.strokeStyle='rgba(245,165,36,.6)';g.lineWidth=1;g.beginPath();g.moveTo(0,ly);g.lineTo(cw,ly);g.stroke();g.setLineDash([]);
+  if(lx>0&&lx<cw){g.fillStyle='#fff';g.beginPath();g.arc(lx,ly,3.5,0,7);g.fill()}
+  g.fillStyle='#f5a524';g.fillRect(cw,ly-10,pw,20);g.fillStyle='#1b1300';g.font='800 11px Manrope,sans-serif';g.fillText((lp*DEMO_RUB_RATE).toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽',cw+6,ly+4);
+  g.fillStyle='#8a98b8';g.font='11px Manrope,sans-serif';g.fillText('0:'+String(Math.max(0,Math.ceil((Math.floor(lt/ms)*ms+ms-Date.now())/1000))).padStart(2,'0'),cw+6,ly+24);
+  let hc=vc[vc.length-1]||d[d.length-1];
+  if(st.mx!=null&&st.mx<cw&&st.my>top-10&&st.my<bot){
+    const tm=t0+st.mx/cw*span,h=d.find(c=>tm>=c.t&&tm<c.t+ms);if(h)hc=h;
+    g.setLineDash([4,4]);g.strokeStyle='#8a98b8';g.beginPath();g.moveTo(st.mx,top-10);g.lineTo(st.mx,bot);g.moveTo(0,st.my);g.lineTo(cw,st.my);g.stroke();g.setLineDash([]);
+    g.fillStyle='#2a3758';g.fillRect(cw,st.my-10,pw,20);g.fillRect(st.mx-34,bot+1,68,18);
+    g.fillStyle='#fff';g.fillText(((mn+(bot-st.my)/(bot-top)*(mx-mn))*DEMO_RUB_RATE).toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽',cw+6,st.my+4);g.fillText(fmt(tm,true),st.mx-28,H-7);
+  }
+  const o=$('oh');
+  if(hc){o.textContent=`О ${rubPrice(hc.o)}   H ${rubPrice(hc.h)}   L ${rubPrice(hc.l)}   C ${rubPrice(hc.c)}`;o.style.color=hc.c>=hc.o?'var(--up)':'var(--dn)'}
+}
+
+/* управление */
+const zoom=k=>{st.vis=Math.round(Math.max(15,Math.min(240,st.vis*k)));draw()};
+let dr=null;
+cv.addEventListener('pointerdown',e=>{dr={x:e.clientX,o:st.off};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect();st.mx=e.clientX-r.left;st.my=e.clientY-r.top;
+  if(dr){const cp=(r.width-100)/(st.vis+4);st.off=Math.max(0,Math.min(cdl(cur(),st.tf).length-10,Math.round(dr.o+(e.clientX-dr.x)/cp)))}
+  draw()});
+cv.addEventListener('pointerup',()=>{dr=null});
+cv.addEventListener('pointerleave',()=>{dr=null;st.mx=null;draw()});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87)},{passive:false});
+cv.addEventListener('dblclick',()=>{st.off=0;draw()});
+const bind=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);sync();save();draw()}});
+bind('ty',b=>st.ty=b.dataset.c);
+bind('tf',b=>{st.tf=+b.dataset.f;st.off=0});
+bind('ind',b=>st.ind[b.dataset.i]=!st.ind[b.dataset.i]);
+bind('du',b=>{st.dur=+b.dataset.s;info()});
+$('zi').onclick=()=>zoom(.8);$('zo').onclick=()=>zoom(1.25);
+const fs=()=>{$('cb').classList.toggle('full');draw()};
+$('fs').onclick=fs;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cb').classList.contains('full'))fs()});
+$('al').onclick=e=>{const b=e.target.closest('.as');if(!b)return;st.cur=+b.dataset.i;st.off=0;renderAssets();connectMarket();info();save();draw()};
+document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('am').value=b.dataset.a==='max'?Math.max(1,Math.floor(st.bal)):b.dataset.a;info()};
+$('am').oninput=info;
+$('m').onclick=()=>{$('am').value=Math.max(1,amt()-50);info()};
+$('pl').onclick=()=>{$('am').value=amt()+50;info()};
+$('bu').onclick=()=>trade(1);$('bd').onclick=()=>trade(-1);
+// Реальные деньги и пополнения не используются: сделки только виртуальные.
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Звук':'🔇 Без звука';$('sound').setAttribute('aria-pressed',String(soundOn));if(soundOn)beep('tap')};
+if($('reset'))$('reset').onclick=()=>toast('Сброс локального баланса отключён.','#8a98b8');
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));lists()};
+window.addEventListener('resize',draw);
+renderAssets();sync();info();lists();draw();
+
+
+/* Главные разделы приложения: рулетка, терминал и кабинет. */
+function showPage(name){
+ const routes={trade:'trade.html',wheel:'bonus.html',account:'account.html',rating:'rating.html',achievements:'achievements.html',missions:'missions.html'};
+ const target=routes[name]||'trade.html';
+ if(location.pathname.split('/').pop()!==target) location.href=target;
+}
+document.querySelector('.primary-nav').addEventListener('click',e=>{const a=e.target.closest('a[data-page]');if(a){e.preventDefault();showPage(a.dataset.page)}});
+if($('wheelClose'))$('wheelClose').onclick=()=>showPage('trade');
+$('profileClose').onclick=()=>showPage('trade');
+/* Бесплатное колесо: виртуальные награды, один запуск в час. */
+let wheelBusy=false,wheelRotation=0;
+const WHEEL_COOLDOWN=60*60*1000, WHEEL_KEY='tradeplus_wheel_last';
+function updateWheelState(){
+ const lastSpin=Number(currentUser?(st.wheelLast||0):localStorage.getItem(WHEEL_KEY)||0),left=Math.max(0,WHEEL_COOLDOWN-(Date.now()-lastSpin));
+ const btn=$('wheelSpin'),result=$('wheelResult');
+ if(!btn)return;
+ if(left>0){btn.disabled=true;btn.textContent='СЛЕДУЮЩИЙ ЗАПУСК ЧЕРЕЗ '+Math.ceil(left/60000)+' МИН.';result.textContent='Бесплатное вращение доступно раз в час.'}
+ else{btn.disabled=false;btn.textContent='КРУТИТЬ КОЛЕСО';result.textContent='Бесплатное вращение доступно!'}
+}
+$('wheelSpin').addEventListener('click',()=>{
+ if(wheelBusy)return;
+ const lastSpin=Number(currentUser?(st.wheelLast||0):localStorage.getItem(WHEEL_KEY)||0);
+ if(Date.now()-lastSpin<WHEEL_COOLDOWN){updateWheelState();return}
+ wheelBusy=true;const btn=$('wheelSpin'),visual=$('wheelVisual'),result=$('wheelResult');
+ btn.disabled=true;btn.textContent='КОЛЕСО ВРАЩАЕТСЯ…';result.textContent='Начисляем виртуальную награду…';beep('spin');
+ const prizes=[{v:100,w:1},{v:10,w:9},{v:5,w:20},{v:2,w:25},{v:1,w:25},{v:0,w:20}];
+ const roll=Math.random()*100;let acc=0,prize=prizes.find(p=>(acc+=p.w,roll<acc))||prizes[prizes.length-1];
+ const segment=(prizes.indexOf(prize)+.5)*(360/prizes.length);wheelRotation+=360*6+(360-segment);
+ visual.style.transform=`rotate(${wheelRotation}deg)`;
+ setTimeout(()=>{st.bal=Math.round((st.bal+prize.v)*100)/100;save();info();if(currentUser){st.wheelLast=Date.now();save()}else localStorage.setItem(WHEEL_KEY,String(Date.now()));result.textContent=prize.v?`Начислено ${money(prize.v)} виртуальных средств`:'В этот раз без награды. Попробуй через час!';result.style.color='#c4adff';wheelBusy=false;beep('win');updateWheelState();toast(prize.v?'Виртуальная награда начислена':'Вращение завершено','#a78bfa')},4100);
+});
+setInterval(updateWheelState,30000);
+updateWheelState();
+
+/* Supabase Auth. Баланс этого статического демо хранится локально на устройстве;
+   таблица wallets не требуется. Для общего баланса между устройствами нужен backend/RLS. */
+const SUPABASE_URL='https://nmovlbcbfraxgszxvlwc.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4lYKb45q8-aUG8SvaFpR2w_IT2cnYdM';
+let supabaseClient=null,accountPane='profile',serverWallet=10000,authBusy=false;
+try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(err){console.error('Supabase init failed',err)}
+const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
+let cloudSaveTimer=null, isAdmin=false, playerDataReady=false;
+const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsergej@gmail.com';
+function saveProfile(){
+ const authCta=$('openAccountFromPanel');if(authCta)authCta.textContent=currentUser?'Открыть аккаунт':'Войти / создать аккаунт';
+ const el=$('profileLabel');
+ if(el)el.textContent=(isDev()?'[DEV] ':'')+profileName();
+ const adminLink=$('openAdminPanel');
+ if(adminLink)adminLink.style.display=isAdmin?'inline-flex':'none';
+}
+function tradeCount(){return st.hist.length} function winsCount(){return st.hist.filter(t=>t.r>0).length} function netResult(){return st.hist.reduce((n,t)=>n+t.r,0)}
+function earned(){return []} function missions(){return []}
+function queueCloudSave(){
+ if(!currentUser||!supabaseClient||!playerDataReady)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(async()=>{
+  const payload={user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()};
+  const {error}=await supabaseClient.from('player_data').upsert(payload,{onConflict:'user_id'});
+  if(error){console.error('Cloud save failed:',error);toast('Не удалось сохранить профиль в облако. Проверь таблицу player_data.','#f07178')}
+  else {serverWallet=st.bal}
+ },450);
+}
+async function loadServerWallet(){
+ if(!currentUser||!supabaseClient)return;
+ playerDataReady=false;
+ try{const status=await supabaseClient.rpc('get_my_player_status');if(!status.error&&status.data?.banned){const reason=status.data.reason||'Нарушение правил';await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;serverWallet=10000;st.bal=serverWallet;toast('Аккаунт заблокирован: '+reason,'#f07178');return}}catch(statusError){console.warn('Ban status check:',statusError)}
+ try{
+  const {data,error}=await supabaseClient.from('player_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(data?.data){
+   const d=data.data;
+   st.accountMode=d.accountMode==='real'?'real':'beta';
+   st.betaBalance=Math.max(0,Number(d.betaBalance??d.bal??15000));
+   st.realDemoBalance=Math.max(0,Number(d.realDemoBalance??10000));
+   st.betaHist=Array.isArray(d.betaHist)?d.betaHist:(Array.isArray(d.hist)?d.hist:[]);
+   st.realDemoHist=Array.isArray(d.realDemoHist)?d.realDemoHist:[];
+   st.betaOpen=Array.isArray(d.betaOpen)?d.betaOpen:(Array.isArray(d.open)?d.open:[]);
+   st.realDemoOpen=Array.isArray(d.realDemoOpen)?d.realDemoOpen:[];
+   st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;
+   st.hist=st.accountMode==='real'?st.realDemoHist:st.betaHist;
+   st.open=st.accountMode==='real'?st.realDemoOpen:st.betaOpen;
+   ['id','ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(d[k]!=null)st[k]=d[k]});
+  }else{
+   // First login: migrate this browser's existing demo progress to the cloud once.
+   st.bal=Math.max(0,Number(st.bal)||10000);
+  }
+  serverWallet=st.bal;playerDataReady=true;
+  await supabaseClient.from('player_data').upsert({user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  // Remove old per-browser copies after cloud migration.
+  localStorage.removeItem('tradeplus_wallet_'+currentUser.id);
+  localStorage.removeItem('tradeplus_state');
+  localStorage.removeItem('yt');
+  info();saveProfile();
+ }catch(err){
+  console.error('Cloud player data load failed:',err);
+  toast('Не удалось загрузить данные из Supabase. Проверь SQL и политики доступа.','#f07178');
+ }
+}
+function persistAccountWallet(){if(currentUser){serverWallet=st.bal;queueCloudSave()}}
+async function checkAdmin(){
+ isAdmin=false;if(!currentUser||!supabaseClient)return;
+ const {data,error}=await supabaseClient.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.warn('Admin role lookup:',error);return}
+ isAdmin=data?.role==='admin';
+}
+async function renderAdminPanel(){
+ const pane=$('adminPane');if(!pane)return;
+ if(!currentUser||!isAdmin){pane.innerHTML='<p class="mu">Доступ запрещён. Нужна роль администратора в Supabase.</p>';return}
+ pane.innerHTML='<p class="mu">Загрузка списка игроков…</p>';
+ const {data,error}=await supabaseClient.rpc('admin_list_players');
+ if(error){pane.innerHTML='<p class="mu">Не удалось загрузить игроков: '+escapeHtml(error.message)+'. Проверь SUPABASE_FEATURES.sql.</p>';return}
+ const rows=(data||[]).map(u=>`<tr><td>${escapeHtml(u.email||u.user_id)}<small style="display:block;color:var(--mu)">${escapeHtml(u.user_id)}</small></td><td>₽${Number(u.balance||0).toLocaleString('ru-RU')}</td><td>${escapeHtml(u.rank||'Новичок')}</td><td>${u.banned?'🔒 Бан':'Активен'}</td><td><div style="display:grid;gap:6px;min-width:190px"><input class="admin-value" data-id="${u.user_id}" placeholder="Сумма / префикс"><button class="btn" data-admin="add_balance" data-id="${u.user_id}">Выдать ₽</button><select class="admin-rank" data-id="${u.user_id}"><option>Новичок</option><option>Прошаренный</option><option>Миллионер</option><option>VIP</option></select><button class="btn" data-admin="set_rank" data-id="${u.user_id}">Выдать ранг</button><button class="btn" data-admin="set_prefix" data-id="${u.user_id}">Установить префикс</button><button class="btn" data-admin="${u.banned?'unban':'ban'}" data-id="${u.user_id}">${u.banned?'Разбанить':'Забанить'}</button></div></td></tr>`).join('');
+ pane.innerHTML=`<div class="admin-grid"><div class="admin-box"><h3>Игроков в списке</h3><strong>${(data||[]).length}</strong></div><div class="admin-box"><h3>Права</h3><strong>DEV / ADMIN</strong><p class="mu">Действия выполняются серверными функциями Supabase</p></div></div><p class="admin-muted" style="margin:12px 0">Выдаваемый баланс — виртуальные рубли демо-режима. Для префикса введи текст до 20 символов.</p><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Игрок</th><th>Баланс</th><th>Ранг</th><th>Статус</th><th>Управление</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function authMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#f07178':'#a78bfa'}}
+function authErrorMessage(error){const m=String(error?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Неверная почта или пароль.';if(m.includes('already registered')||m.includes('already been registered'))return 'Этот адрес уже зарегистрирован. Попробуй войти.';if(m.includes('password'))return 'Пароль должен содержать не менее 6 символов.';if(m.includes('fetch')||m.includes('network'))return 'Нет соединения с сервером авторизации. Проверь интернет и настройки Supabase.';return error?.message||'Не удалось выполнить запрос. Попробуй ещё раз.'}
+function renderAccount(){
+ const pane=$('accountPane');$('accountTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===accountPane));
+ if(accountPane!=='profile'){pane.innerHTML='<h3>'+({achievements:'Достижения',missions:'Задания',leaderboard:'Рейтинг'}[accountPane]||'Раздел')+'</h3><p class="mu" style="margin-top:10px">Статистика появится по мере использования учебного терминала.</p>';return}
+ if(!currentUser){pane.innerHTML=`<div class="auth-layout"><div class="auth-intro"><span class="eyebrow">TRADE+ ID</span><h3>Твой учебный профиль</h3><p class="mu">Создай аккаунт или войди, чтобы сохранить профиль. Для регистрации используй свою электронную почту.</p><div class="auth-benefit">✓ Сохранение сессии<br>✓ Личный виртуальный баланс<br>✓ История учебных сделок</div></div><div class="account-form"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов"><label style="display:flex;gap:9px;align-items:flex-start;margin:12px 0;font-size:13px;color:var(--mu)"><input id="authTerms" type="checkbox" style="margin-top:4px"><span>Я ознакомился(-ась) с <a href="documents.html#offer" target="_blank" rel="noopener">демонстрационными условиями</a>, <a href="documents.html#terms" target="_blank" rel="noopener">образцом соглашения</a> и <a href="documents.html#privacy" target="_blank" rel="noopener">образцом политики</a>. Это учебные материалы, а не юридическое согласие с действующей офертой.</span></label><button class="account-action" id="authSignIn">Войти в аккаунт</button><button class="account-secondary" id="authSignUp">Создать аккаунт</button><button class="text-link" id="authReset">Забыли пароль?</button><p class="mu auth-message" id="authMessage" aria-live="polite"></p><p class="auth-disclaimer">Учётная запись нужна для учебного режима. Пароль обрабатывается Supabase Auth, а не сохраняется в этом HTML.</p></div></div>`;return}
+ pane.innerHTML=`<div class="account-grid"><div class="account-card"><small>Аккаунт</small><strong>${escapeHtml((isDev()?'[DEV] ':'')+(currentUser.email||'Пользователь'))}</strong></div><div class="account-card"><small>Виртуальный баланс</small><strong>${money(serverWallet)}</strong></div><div class="account-card"><small>Учебных сделок</small><strong>${tradeCount()}</strong></div><div class="account-card"><small>Успешных сделок</small><strong>${winsCount()}</strong></div><div class="account-card"><small>Ранг</small><strong>${escapeHtml(st.rank||'Новичок')}</strong></div><div class="account-card"><small>Префикс</small><strong>${escapeHtml(st.prefix||'—')}</strong></div></div><p class="mu" style="margin-top:14px">Профиль и учебный прогресс сохраняются в Supabase и доступны после входа с другого устройства.</p><button class="account-secondary" id="openAdminPanel" style="margin-top:14px;display:${isAdmin?'inline-flex':'none'}">⚙ Админ-панель</button><button class="account-secondary" id="authSignOut" style="margin-top:14px">Выйти из аккаунта</button>`;
+}
+$('adminClose').addEventListener('click',()=>$('adminModal').classList.remove('show'));
+$('adminPane').addEventListener('click',async e=>{const b=e.target.closest('[data-admin]');if(!b)return;if(!isAdmin)return;const id=b.dataset.id,action=b.dataset.admin,input=$('adminPane').querySelector(`.admin-value[data-id="${id}"]`),rank=$('adminPane').querySelector(`.admin-rank[data-id="${id}"]`);let value=input?.value?.trim()||'';if(action==='set_rank')value=rank?.value||'Новичок';if(action==='ban'&&!confirm('Заблокировать этого игрока?'))return;b.disabled=true;const {error}=await supabaseClient.rpc('admin_manage_player',{p_user_id:id,p_action:action,p_value:value});b.disabled=false;if(error){toast('Ошибка: '+error.message,'#f07178');return}toast('Действие выполнено','#a78bfa');await renderAdminPanel();});
+
+$('accountPane').addEventListener('click',async e=>{
+ if(e.target.closest('#openAdminPanel')){$('adminModal').classList.add('show');await renderAdminPanel();return}
+
+ const action=e.target.closest('button')?.id;if(!['authSignUp','authSignIn','authSignOut','authReset'].includes(action))return;
+ if(action==='authSignOut'){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;isAdmin=false;playerDataReady=false;serverWallet=10000;st.bal=serverWallet;info();renderAccount();saveProfile();return}
+ const email=$('authEmail')?.value?.trim(),password=$('authPassword')?.value;
+ if(!supabaseClient){authMessage('Сервис авторизации не загрузился. Проверь подключение к CDN и настройки Supabase.',true);return}
+ if(!email||!/^\S+@\S+\.\S+$/.test(email)){authMessage('Введи корректный адрес электронной почты.',true);return}
+ if(action!=='authReset'&&(!password||password.length<6)){authMessage('Пароль должен содержать не менее 6 символов.',true);return}
+ if(action==='authSignUp'&&!$('authTerms')?.checked){authMessage('Для регистрации отметь ознакомление с демонстрационными материалами.',true);return}
+ if(authBusy)return;authBusy=true;const btn=e.target.closest('button');btn.disabled=true;btn.textContent='Подождите…';
+ try{
+  if(!supabaseClient)throw new Error('Не удалось загрузить модуль авторизации Supabase. Обнови страницу или проверь доступ к CDN.');
+  let result;
+  if(action==='authSignUp')result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0],data:{tradeplus_terms_version:'1.0',tradeplus_terms_accepted_at:new Date().toISOString()}}});
+  else if(action==='authSignIn')result=await supabaseClient.auth.signInWithPassword({email,password});
+  else result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+  if(result.error){authMessage(authErrorMessage(result.error),true);return}
+  if(action==='authSignUp'&&!result.data.session){authMessage('Письмо для подтверждения отправлено на почту. Подтверди адрес, затем войди.');return}
+  if(action==='authReset'){authMessage('Если адрес зарегистрирован, письмо для сброса пароля отправлено.');return}
+  currentUser=result.data.user||result.data.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin();renderAccount();saveProfile();toast('Вход выполнен','#a78bfa')}
+ }catch(err){authMessage(authErrorMessage(err),true)}finally{authBusy=false;const current=action==='authSignIn'?'Войти в аккаунт':action==='authSignUp'?'Создать аккаунт':'Отправить письмо';if(btn?.isConnected){btn.disabled=false;btn.textContent=current}}
+});
+if(supabaseClient){
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  if(currentUser){loadServerWallet().then(async()=>{await checkAdmin();saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()})}
+  else{serverWallet=10000;st.bal=serverWallet;info()}
+  saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount();
+ });
+  supabaseClient.auth.getSession().then(async({data,error})=>{if(error)console.warn('Session restore:',error);currentUser=data?.session?.user||null;if(currentUser){await loadServerWallet();await checkAdmin()}saveProfile();if(['account','rating','achievements','missions'].includes(document.body.dataset.page))renderAccount()}).catch(err=>console.warn('Session restore failed',err));
+}
+
+$('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))showPage('trade')});
+$('accountTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(!b)return;showPage(b.dataset.pane)};
+$('openAccountFromPanel').onclick=()=>showPage('account');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['account','rating','achievements','missions','wheel'].includes(document.body.dataset.page))showPage('trade')});
+saveProfile();
+// Initialize route after auth and wheel modules are ready.
+(function initDocumentRoute(){
+ const page=document.body.dataset.page||'trade';
+ document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===page || (page==='bonus'&&a.dataset.page==='wheel')));
+ if(page==='rating'||page==='achievements'||page==='missions'){accountPane=page;renderAccount()}
+ if(page==='account'){accountPane='profile';renderAccount()}
+ if(page==='wheel')updateWheelState();
+ if(page==='trade')requestAnimationFrame(()=>{draw();info()});
+})();
+
+
+function syncHeaderAccount(){
+  syncActiveAccount();
+  const b=document.getElementById('headerBeta'),r=document.getElementById('headerReal');
+  if(b)b.classList.toggle('active',st.accountMode!=='real');
+  if(r)r.classList.toggle('active',st.accountMode==='real');
+  const beta=document.getElementById('betaBal'),real=document.getElementById('realBal');
+  if(beta)beta.textContent=money(st.betaBalance);
+  if(real)real.textContent=money(st.realDemoBalance);
+  const pill=document.querySelector('.practice-pill');if(pill)pill.textContent=st.accountMode==='real'?'● REAL MODE · DEMO':'● BETA · DEMO';
+}
+function switchTradeAccount(mode){
+  if(mode!=='beta'&&mode!=='real')return;
+  if(st.accountMode===mode){syncHeaderAccount();return;}
+  syncActiveAccount();
+  st.accountMode=mode;
+  if(mode==='real'){st.bal=Number(st.realDemoBalance??10000);st.hist=st.realDemoHist||[];st.open=st.realDemoOpen||[];}
+  else{st.bal=Number(st.betaBalance??15000);st.hist=st.betaHist||[];st.open=st.betaOpen||[];}
+  serverWallet=st.bal;
+  save();info();lists();syncHeaderAccount();
+  if(typeof renderAccount==='function'&&document.getElementById('accountPane'))renderAccount();
+  toast(mode==='real'?'Открыт отдельный демонстрационный счёт':'Открыт учебный счёт БЕТА');
+}
+document.addEventListener('click',e=>{const btn=e.target.closest('.balance-card[data-mode]');if(btn)switchTradeAccount(btn.dataset.mode)});
+
+/* Старую небезопасную локальную админ-панель отключили. */
+
+syncHeaderAccount();
+A.forEach((a,i)=>loadMarket(i));
+setInterval(tick,1000);
+
+// SBP checkout illustration only. The decorative QR is deliberately non-scannable.
+(function(){
+ const m=document.getElementById('sbpModal'),o=document.getElementById('sbpOpenBtn'),
+ c=document.getElementById('sbpClose'),g=document.getElementById('sbpContinue'),
+ a=document.getElementById('sbpAmount'),r=document.getElementById('sbpResult'),
+ first=document.getElementById('sbpAmountStep'),pay=document.getElementById('sbpPayStep'),
+ back=document.getElementById('sbpBack'),closePay=document.getElementById('sbpClosePay'),
+ shown=document.getElementById('sbpShownAmount');
+ if(!m||!o||!c||!g||!first||!pay)return;
+ function reset(){first.hidden=false;pay.hidden=true;}
+ function close(){m.classList.remove('show');m.setAttribute('aria-hidden','true');reset();}
+ o.addEventListener('click',()=>{reset();m.classList.add('show');m.setAttribute('aria-hidden','false')});
+ c.addEventListener('click',close);
+ if(closePay)closePay.addEventListener('click',close);
+ if(back)back.addEventListener('click',reset);
+ m.addEventListener('click',e=>{if(e.target===m)close()});
+ g.addEventListener('click',()=>{
+  const v=Number(a.value);
+  if(!Number.isFinite(v)||v<100||v>100000||v%100!==0){
+   alert('Укажи сумму от 100 до 100 000 ₽ с шагом 100 ₽.');return;
+  }
+  shown.textContent=v.toLocaleString('ru-RU')+' ₽';
+  first.hidden=true;pay.hidden=false;
+ });
+})();
+</script>
+
+<div class="sbp-modal" id="sbpModal" role="dialog" aria-modal="true" aria-labelledby="sbpTitle">
+ <div class="sbp-box sbp-wide">
+  <h2 id="sbpTitle">Пополнение через СБП</h2>
+  <p>Тестовое пополнение виртуального баланса. Выберите сумму, чтобы открыть экран имитации оплаты.</p>
+  <section id="sbpAmountStep">
+   <label for="sbpAmount">Сумма пополнения, ₽</label>
+   <input id="sbpAmount" type="number" min="100" max="100000" step="100" value="1000">
+   <div class="sbp-notice">Учебный режим: деньги не списываются, банковское приложение не открывается, баланс не пополняется.</div>
+   <div class="sbp-actions"><button class="sbp-secondary" id="sbpClose" type="button">Закрыть</button><button class="sbp-primary" id="sbpContinue" type="button">Перейти к оплате</button></div>
+  </section>
+  <section id="sbpPayStep" hidden>
+   <div class="sbp-pay-layout">
+    <div class="sbp-qr" aria-label="QR-код с сообщением о статусе оплаты"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARoAAAEaAQAAAADmyKUXAAACyUlEQVR4nO2aTa7bMAyEPz0ZyFK+QY4i36BHKnoz+ii5gbwMQGO6oJx21xY14KfgGYFhxLMgwZ8ZUk7ij9f68WcMfIG+QCeD1pRSmtnndQK2FPd9XveUUkqX2HQiSJLDrQHrRHWg2O2xUCTZNTadB9pTAva5PudKsZSWfeZ5F6xpvsims0F6LBMrW4L19ljyI11v0/+CptdTAm3ffEMwUaFeZdN5ICST5MXU8GJeLDcokuRFkkn2GQ3/a1BKaYL9bvHX827Ous8rW0ppucamc0DouHKrAEW5kRv+69XQsVvZljSvsFLkrPtdFE3Fpm25yqaTQL3uJOWGWn0FMcKXh6+7GlrFi6W7TawOudXn3bJsn6+x6SQQEawsc3rIJDk1N7KUWx05dkhBAUZ3zboAK1KDMnRmIlmWqdWIHcVyq1DDr8F7JuquIUmNfLjp4NQ8vncOWVLDwYs5NaRLlsHodSe16kVejPIbO0hOSLKhvTMvyq2qkSWo8Qy1x3Rw76B6CR8PEm84NX6je+fFcqteggVqbjUyk2LjZ6aimaghKWg94ijZ+Gyu3Miy6JYx3MXdyxvwnY76UkyvaoR6CRkzuHcWM/hvCRm0Tm5Vb5CZQW193ukTa2Ts+GxuESAvUqsUyw0vFjQxvooWhFYRRcArUYHB+e4DkH7cHmkC3xY1bo+F7XunvKtsOgfUeyalc3fQQc9Sqr8Dm1e1qq6+yOrS5TXJfkbD/2UCOqYD86P0vL8auu7o/b/VmFVjFMpBC62+AyPIADWORYoOUmB8rdLpO8solo+htSux4feZcfZa97kCzziBZXXYZ8bfZ77OgGKrSVfRvMcEZA5+pGK4GT2T4TftL+8MoKgLsN42bfDzu1+xi4QMwakGRVA1ds/8gFiFQbF9ZmLNj7TPsRYjzfUam84BxU4MerlZloIaQoMNPr2mr+/EvkCfEvQTC0fov8SgamwAAAAASUVORK5CYII=" alt="Оплата ещё не произведена. Ожидайте подтверждения" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+    <div class="sbp-pay-info">
+     <div class="sbp-status">ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ</div>
+     <div class="sbp-sum" id="sbpShownAmount">1 000 ₽</div>
+     <p>Способ оплаты: Система быстрых платежей (СБП)</p>
+     <p>Получатель: Тестовый магазин Trade+</p>
+     <p class="sbp-hint">Это тестовый экран. При сканировании QR-кода на телефоне появится сообщение: «Оплата ещё не произведена. Ожидайте подтверждения». Реальный перевод не создаётся.</p>
+    </div>
+   </div>
+   <div class="sbp-actions"><button class="sbp-secondary" id="sbpBack" type="button">Назад</button><button class="sbp-primary" id="sbpClosePay" type="button">Закрыть</button></div>
+  </section>
+ </div>
+</div>
+
+<div id="tradeplus-docs-footer" style="padding:18px 12px;text-align:center;border-top:1px solid rgba(160,160,190,.18);font-size:12px;color:#a9abc2"><a href="documents.html#offer">Оферта</a> · <a href="documents.html#terms">Пользовательское соглашение</a> · <a href="documents.html#privacy">Конфиденциальность</a> · <a href="documents.html#demo">Правила учебного режима</a></div>
+</body>
+</html>
