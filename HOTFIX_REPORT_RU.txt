@@ -1,0 +1,29 @@
+TRADE+ HOTFIX — 23.12.2026
+
+Причины по скриншотам:
+1) Сообщество сообщает Invalid supabaseUrl. В исходном community.html адрес проекта уже прописан,
+   поэтому если именно этот архив опубликован, ошибка может означать, что Vercel отдаёт старую
+   сборку/другой корень проекта. В hotfix добавлена ранняя проверка URL и понятное сообщение.
+   Адрес и publishable key в community.html синхронизированы с admin.html.
+2) Admin RPC search v2 сообщает structure of query does not match function result type.
+   Подготовлена миграция TRADEPLUS_RPC_RESULT_TYPE_FIX.sql: пересоздаёт только RPC поиска
+   с явными кастами всех выходных колонок. Пользовательские таблицы и данные не удаляются.
+
+ПОРЯДОК:
+1. Сделайте backup Supabase.
+2. Supabase → SQL Editor → выполните TRADEPLUS_RPC_RESULT_TYPE_FIX.sql.
+3. Убедитесь, что в GitHub отправлена папка TradePlus и build.js из этого архива.
+4. В Vercel проверьте Root Directory (корень репозитория), Build Command: npm run build,
+   Output Directory: dist. Не задавайте TradePlus как Root Directory, если build.js лежит в корне.
+5. Redeploy с очисткой build cache.
+6. Откройте /community.html и /admin.html в приватном окне или выполните hard refresh.
+
+ПРОВЕРКА:
+- Локальная сборка проверяет только упаковку статических файлов.
+- Проверка реального RPC, авторизации и RLS требует выполнения миграции в вашем Supabase
+  и входа под администраторской учётной записью. До этого нельзя считать интеграцию подтверждённой.
+
+Безопасность:
+- RLS не отключается.
+- В браузере используется только publishable/anon key. Никогда не помещайте service_role key во frontend.
+- Миграция не очищает данные и не меняет баланс.
