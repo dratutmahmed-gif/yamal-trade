@@ -238,9 +238,7 @@ begin
   select coalesce(pd.data,'{}'::jsonb) into pdata from public.player_data pd where pd.user_id=p_user_id for update;
   if not found and p_action not in ('ban','unban') then raise exception 'Профиль игрока не найден'; end if;
   if p_action='add_balance' then
-   amount:=p_value::numeric; if amount<=0 or amount>100000000 then raise exception 'Некорректная сумма'; end if;
-   pdata:=jsonb_set(pdata,'{bal}',to_jsonb(coalesce(nullif(pdata->>'bal','')::numeric,0)+amount),true);
-   update public.player_data pd set data=pdata,updated_at=now() where pd.user_id=p_user_id;
+   raise exception 'Для начисления используйте tradeplus_admin_credit_user с ключом идемпотентности';
   elsif p_action='set_rank' then
    if p_value not in ('Новичок','Прошаренный','Миллионер','VIP') then raise exception 'Неизвестный ранг'; end if;
    update public.player_data pd set data=jsonb_set(pdata,'{rank}',to_jsonb(p_value),true),updated_at=now() where pd.user_id=p_user_id;

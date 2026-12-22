@@ -1,0 +1,33 @@
+TRADE+ ADMIN PRO — ОТЧЁТ ПО ЛОКАЛЬНОМУ АУДИТУ
+
+Архив: TradePlus_Admin_PRO_Complete_Demo.zip
+Проверены: admin.html, SUPABASE_SETUP.sql, SUPABASE_FEATURES.sql,
+TRADEPLUS_ADMIN_PRO_MIGRATION.sql, package.json, build.js, vercel.json,
+README.txt и инструкция установки.
+
+ИСПРАВЛЕНО В ИСХОДНИКАХ
+1. Поиск перенесён на RPC tradeplus_admin_search_users_v2. Он начинает выборку от auth.users и использует LEFT JOIN к player_data, поэтому профили без player_data также доступны.
+2. Добавлены UUID-префикс, email substring, nickname/username/display_name substring, нормализация регистра и пробелов.
+3. Добавлена серверная пагинация и UI-кнопки «Назад/Вперёд».
+4. Карточка пользователя получает отдельные данные из tradeplus_admin_user_details: дата регистрации, UUID, email, nickname, роль, ранг, prefix, блокировка, виртуальный баланс, hist и admin audit.
+5. Добавлен tradeplus_admin_credit_user с request_key для защиты от повторного начисления при повторе того же запроса.
+6. В TRADEPLUS_ADMIN_PRO_MIGRATION.sql старый путь add_balance через admin_manage_player закрыт; UI использует новый идемпотентный RPC.
+7. RLS не отключается. Для новых таблиц включён RLS и отозваны прямые права anon/authenticated. RPC — SECURITY DEFINER с серверной проверкой роли.
+
+ЛОКАЛЬНЫЕ ПРОВЕРКИ
+- npm run build: УСПЕШНО.
+- node --check для встроенного JavaScript admin.html: УСПЕШНО.
+- Поиск потенциально утёкшего service_role/secret key в исходниках: совпадений секретного ключа не обнаружено; в браузере используется publishable key.
+
+НЕ ПРОВЕРЕНО / ТРЕБУЕТ ДОСТУПА К SUPABASE
+- Применение SQL к фактической схеме и фактическим версиям таблиц/функций.
+- Реальные RLS-политики, владельцы SECURITY DEFINER, права на auth.users и разрешения схем.
+- Фактические RPC-вызовы с DEV/ADMIN/HELPER/обычным пользователем.
+- Поиск по существующим реальным тестовым аккаунтам.
+- Поддержка и заявки на живой базе.
+- Поведение конкурентных запросов и интеграционные тесты на данных.
+
+ВАЖНО
+Исходная схема не содержит отдельного числового user ID или отдельной колонки username. UUID берётся из auth.users.id. Никнейм извлекается из JSON player_data.data по ключам nickname, username, display_name. История сделок — из JSON player_data.data.hist. Для нормализованной истории потребуется отдельная таблица и отдельная миграция после проверки фактической структуры данных.
+
+Все денежные поля в этой сборке — виртуальные демо-значения. Платёжные заявки не переводят реальные деньги и не создают выплат.
