@@ -1,0 +1,12 @@
+TRADE+ UPDATE NOTES
+
+- Added responsive Admin Control Center at admin.html.
+- Added overview metrics, user lookup by UUID/email/nickname, user management actions, role controls, ban/unban, and audit log.
+- Added admin request queues for demo funding and demo withdrawals.
+- Added support ticket inbox and replies using existing support RPCs.
+- Added server-side SQL migration for search, overview, demo wallet requests, one-time request decisions, and admin audit logging.
+- Replaced embedded placeholder QR images with the user's supplied Ozon Bank QR image at TradePlus/assets/ozon-test-qr.webp.
+- Updated wallet to use authenticated Supabase RPCs for virtual balance and demo request creation/history.
+- Added Vercel-compatible static build config.
+
+Not verified against the live Supabase project or deployed Vercel environment. See ADMIN_PRO_INSTALL_RU.txt.
