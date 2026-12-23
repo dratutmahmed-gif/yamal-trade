@@ -26,9 +26,13 @@ returns trigger language plpgsql set search_path=public as $$
 begin
   if current_user='authenticated' then
     if tg_op='INSERT' then
-      new.data := coalesce(new.data,'{}'::jsonb) - 'bal';
-    elsif coalesce(new.data->'bal','null'::jsonb) is distinct from coalesce(old.data->'bal','null'::jsonb) then
-      raise exception 'Виртуальный баланс меняется только серверной функцией';
+      new.data := coalesce(new.data,'{}'::jsonb) - 'bal' - 'betaBalance' - 'realDemoBalance';
+    else
+      -- Profile/gameplay fields may be saved by the client, but balance fields
+      -- are always copied from the stored row. Only SECURITY DEFINER RPCs can change them.
+      new.data := jsonb_set(coalesce(new.data,'{}'::jsonb),'{bal}',coalesce(old.data->'bal','0'::jsonb),true);
+      new.data := jsonb_set(new.data,'{betaBalance}',coalesce(old.data->'betaBalance',old.data->'bal','0'::jsonb),true);
+      new.data := jsonb_set(new.data,'{realDemoBalance}',coalesce(old.data->'realDemoBalance','0'::jsonb),true);
     end if;
   end if;
   return new;
@@ -45,8 +49,10 @@ begin
   if p_amount<=0 or p_amount>1000000 or p_kind not in ('admin_credit','adjustment') then raise exception 'Некорректное начисление'; end if;
   select coalesce(data,'{}'::jsonb) into v_data from public.player_data where user_id=p_user_id for update;
   if not found then raise exception 'Профиль не найден'; end if;
-  v_balance:=coalesce((v_data->>'bal')::numeric,0)+p_amount;
-  update public.player_data set data=jsonb_set(v_data,'{bal}',to_jsonb(v_balance),true),updated_at=now() where user_id=p_user_id;
+  v_balance:=coalesce((v_data->>'bal')::numeric,coalesce((v_data->>'betaBalance')::numeric,0))+p_amount;
+  v_data:=jsonb_set(v_data,'{bal}',to_jsonb(v_balance),true);
+  if coalesce(v_data->>'accountMode','beta')='real' then v_data:=jsonb_set(v_data,'{realDemoBalance}',to_jsonb(v_balance),true); else v_data:=jsonb_set(v_data,'{betaBalance}',to_jsonb(v_balance),true); end if;
+  update public.player_data set data=v_data,updated_at=now() where user_id=p_user_id;
   insert into public.tradeplus_demo_ledger(user_id,delta,balance_after,kind,reference) values(p_user_id,p_amount,v_balance,p_kind,left(p_reference,120));
   return jsonb_build_object('ok',true,'balance',v_balance);
 end $$;
@@ -87,8 +93,10 @@ begin
   update public.tradeplus_demo_promos set uses=uses+1 where code=v_code;
   select coalesce(data,'{}'::jsonb) into v_data from public.player_data where user_id=auth.uid() for update;
   if not found then raise exception 'Профиль не найден'; end if;
-  v_balance:=coalesce((v_data->>'bal')::numeric,0)+v_reward;
-  update public.player_data set data=jsonb_set(v_data,'{bal}',to_jsonb(v_balance),true),updated_at=now() where user_id=auth.uid();
+  v_balance:=coalesce((v_data->>'bal')::numeric,coalesce((v_data->>'betaBalance')::numeric,0))+v_reward;
+  v_data:=jsonb_set(v_data,'{bal}',to_jsonb(v_balance),true);
+  if coalesce(v_data->>'accountMode','beta')='real' then v_data:=jsonb_set(v_data,'{realDemoBalance}',to_jsonb(v_balance),true); else v_data:=jsonb_set(v_data,'{betaBalance}',to_jsonb(v_balance),true); end if;
+  update public.player_data set data=v_data,updated_at=now() where user_id=auth.uid();
   insert into public.tradeplus_demo_ledger(user_id,delta,balance_after,kind,reference) values(auth.uid(),v_reward,v_balance,'promo',v_code);
   return jsonb_build_object('ok',true,'reward',v_reward,'balance',v_balance);
 end $$;
@@ -131,8 +139,10 @@ begin
  insert into public.tradeplus_demo_referrals(referred_user_id,referrer_user_id) values(auth.uid(),v_referrer);
  select coalesce(data,'{}'::jsonb) into v_data from public.player_data where user_id=v_referrer for update;
  if not found then raise exception 'Профиль пригласившего не найден'; end if;
- v_balance:=coalesce((v_data->>'bal')::numeric,0)+67;
- update public.player_data set data=jsonb_set(v_data,'{bal}',to_jsonb(v_balance),true),updated_at=now() where user_id=v_referrer;
+ v_balance:=coalesce((v_data->>'bal')::numeric,coalesce((v_data->>'betaBalance')::numeric,0))+67;
+ v_data:=jsonb_set(v_data,'{bal}',to_jsonb(v_balance),true);
+ if coalesce(v_data->>'accountMode','beta')='real' then v_data:=jsonb_set(v_data,'{realDemoBalance}',to_jsonb(v_balance),true); else v_data:=jsonb_set(v_data,'{betaBalance}',to_jsonb(v_balance),true); end if;
+ update public.player_data set data=v_data,updated_at=now() where user_id=v_referrer;
  insert into public.tradeplus_demo_ledger(user_id,delta,balance_after,kind,reference) values(v_referrer,67,v_balance,'referral',auth.uid()::text);
  return jsonb_build_object('ok',true,'reward',67);
 end $$;
@@ -142,6 +152,29 @@ returns jsonb language sql security definer set search_path=public as $$
  select jsonb_build_object('count',count(*),'earned',coalesce(sum(reward),0)) from public.tradeplus_demo_referrals where referrer_user_id=auth.uid();
 $$;
 
+-- Admin promo management RPCs (DEV/ADMIN only).
+create or replace function public.tradeplus_admin_list_demo_promos()
+returns table(code text,reward numeric,max_uses integer,uses integer,active boolean,expires_at timestamptz)
+language plpgsql security definer set search_path=public as $$
+begin
+ if auth.uid() is null or public.get_user_role(auth.uid()) not in ('dev','admin') then raise exception 'Нет прав'; end if;
+ return query select p.code,p.reward,p.max_uses,p.uses,p.active,p.expires_at from public.tradeplus_demo_promos p order by p.created_at desc;
+end $$;
+create or replace function public.tradeplus_admin_upsert_demo_promo(p_code text,p_reward numeric,p_max_uses integer,p_active boolean default true)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_code text:=upper(regexp_replace(btrim(coalesce(p_code,'')),'[^A-Z0-9_-]','','g'));
+begin
+ if auth.uid() is null or public.get_user_role(auth.uid()) not in ('dev','admin') then raise exception 'Нет прав'; end if;
+ if char_length(v_code)<3 or char_length(v_code)>32 or p_reward<=0 or p_reward>100000 or p_max_uses<1 or p_max_uses>1000000 then raise exception 'Некорректные параметры промокода'; end if;
+ insert into public.tradeplus_demo_promos(code,reward,max_uses,active) values(v_code,p_reward,p_max_uses,p_active)
+ on conflict(code) do update set reward=excluded.reward,max_uses=excluded.max_uses,active=excluded.active;
+ return jsonb_build_object('ok',true,'code',v_code);
+end $$;
+
+revoke all on function public.tradeplus_admin_list_demo_promos() from public,anon;
+revoke all on function public.tradeplus_admin_upsert_demo_promo(text,numeric,integer,boolean) from public,anon;
+grant execute on function public.tradeplus_admin_list_demo_promos() to authenticated;
+grant execute on function public.tradeplus_admin_upsert_demo_promo(text,numeric,integer,boolean) to authenticated;
 revoke all on function public.tradeplus_demo_credit(uuid,numeric,text,text) from public,anon;
 revoke all on function public.tradeplus_demo_redeem_promo(text) from public,anon;
 revoke all on function public.tradeplus_demo_my_referral_code() from public,anon;

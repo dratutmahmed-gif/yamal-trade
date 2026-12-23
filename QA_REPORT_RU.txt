@@ -1,23 +1,17 @@
-TRADE+ — QA ОТЧЁТ ЛОКАЛЬНОЙ СБОРКИ 23.12.2026
+TRADE+ HOTFIX QA REPORT
 
-Выполнено:
-- npm run build: успешно; build.js скопировал TradePlus/ в dist/.
-- HTML: 12 страниц.
-- Встроенные JS: 12 блоков; Node.js vm.Script синтаксических ошибок не обнаружил.
-- QR: assets/ozon-test-qr.webp существует; точное изображение пользователя скопировано без перекодирования; исходник и dist побайтно совпадают.
-- Терминал: доступны 1м/5м/15м/30м/1ч/4ч/1д; добавлен поиск активов. Для старших интервалов выбран соответствующий Binance kline interval и WebSocket stream.
-- ZIP: проверен командой unzip -t после упаковки.
+BUILD: PASS (npm run build)
+HTML inline JS syntax: PASS (12 blocks, 0 errors)
+Wallet QR inline data URI: PASS
+SQL repair file copied into dist: PASS
+Admin search SQL fix copied into dist: PASS
+ZIP integrity: checked after packaging
 
-Не выполнялось:
-- Реальная авторизация и RPC против удалённого Supabase.
-- Применение SQL-миграций, проверка RLS и Edge Functions.
-- Полный браузерный E2E/мобильный тест на устройствах.
-- Публикация в Vercel.
+NOT VERIFIED:
+- Remote Supabase migration execution
+- Live RLS behaviour / actual user save in browser
+- Live admin search after migration
+- Vercel deployment
+- Live Binance availability from user's network
 
-Известные ограничения:
-- Реферальная система с атомарным серверным начислением 67 виртуальных ₽ и реестр промокодов ещё не реализованы.
-- Клиентские демо-сделки и часть виртуального баланса не являются защищённым серверным ledger.
-- Заявки кошелька являются тестовыми; реальные платежи и выводы не подключены.
-- Данные графика зависят от Binance API/WebSocket и сетевого доступа.
-
-Итог: локальная сборка и статическая проверка прошли. Это проверенная локальная сборка с ограниченным набором доработок, а не заявление о полной готовности всех функций Trade+ 2.0.
+Do not describe remote database or deployment as completed.

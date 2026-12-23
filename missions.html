@@ -830,8 +830,16 @@ function queueCloudSave(){
  cloudSaveTimer=setTimeout(async()=>{
   const payload={user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()};
   const {error}=await supabaseClient.from('player_data').upsert(payload,{onConflict:'user_id'});
-  if(error){console.error('Cloud save failed:',error);toast('Не удалось сохранить профиль в облако. Проверь таблицу player_data.','#f07178')}
-  else {serverWallet=st.bal}
+  if(error){
+   console.error('Cloud save failed:',error);
+   const code=String(error.code||'');
+   let hint='';
+   if(code==='42P01'||code==='PGRST205')hint='Таблица player_data не найдена. Выполни TRADEPLUS_PLAYER_DATA_REPAIR.sql.';
+   else if(code==='42501'||code==='PGRST301')hint='Нет прав RLS. Выполни TRADEPLUS_PLAYER_DATA_REPAIR.sql и проверь, что пользователь вошёл.';
+   else if(code==='23502'||code==='42703'||code==='PGRST204')hint='Структура player_data не совпадает с приложением. Выполни TRADEPLUS_PLAYER_DATA_REPAIR.sql.';
+   else hint=(error.message||'Неизвестная ошибка Supabase')+' (код '+(code||'не указан')+')';
+   toast('Ошибка сохранения профиля: '+hint,'#f07178');
+  } else {serverWallet=st.bal}
  },450);
 }
 async function loadServerWallet(){
@@ -859,7 +867,8 @@ async function loadServerWallet(){
    st.bal=Math.max(0,Number(st.bal)||10000);
   }
   serverWallet=st.bal;playerDataReady=true;
-  await supabaseClient.from('player_data').upsert({user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  const saveResult=await supabaseClient.from('player_data').upsert({user_id:currentUser.id,email:currentUser.email||'',data:serializePlayerState(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(saveResult.error)throw saveResult.error;
   // Remove old per-browser copies after cloud migration.
   localStorage.removeItem('tradeplus_wallet_'+currentUser.id);
   localStorage.removeItem('tradeplus_state');
