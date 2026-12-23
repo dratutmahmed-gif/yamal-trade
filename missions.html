@@ -774,7 +774,7 @@ renderAssets();sync();info();lists();draw();
 
 /* Главные разделы приложения: рулетка, терминал и кабинет. */
 function showPage(name){
- const routes={trade:'trade.html',wheel:'bonus.html',account:'account.html',rating:'rating.html',achievements:'achievements.html',missions:'missions.html'};
+ const routes={trade:'trade.html',wallet:'wallet.html',wheel:'bonus.html',account:'account.html',rating:'rating.html',achievements:'achievements.html',missions:'missions.html'};
  const target=routes[name]||'trade.html';
  if(location.pathname.split('/').pop()!==target) location.href=target;
 }
@@ -814,7 +814,7 @@ let supabaseClient=null,accountPane='profile',serverWallet=10000,authBusy=false;
 try{if(window.supabase?.createClient)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(err){console.error('Supabase init failed',err)}
 const profileName=()=>currentUser?.email?.split('@')[0]||'Гость';
 let cloudSaveTimer=null, isAdmin=false, playerDataReady=false;
-const isDev=()=>String(currentUser?.email||'').toLowerCase()==='lncvsergej@gmail.com';
+const isDev=()=>['lncvsergej@gmail.com','comp345401@gmail.com'].includes(String(currentUser?.email||'').toLowerCase());
 function saveProfile(){
  const authCta=$('openAccountFromPanel');if(authCta)authCta.textContent=currentUser?'Открыть аккаунт':'Войти / создать аккаунт';
  const el=$('profileLabel');
