@@ -431,12 +431,12 @@ body[data-page="wheel"] #rouletteView,body[data-page="account"] #accountModal,bo
 </header>
 <div class="holiday-banner"><span>❄</span> ЗИМНИЙ СЕЗОН <span class="spark">✦</span> Пусть новый год принесёт новые достижения! <span>🎄</span></div>
 <div class="main page-view active" id="tradeView">
-  <aside class="card assets"><h3>Активы</h3><div id="al" style="display:contents"></div></aside>
+  <aside class="card assets"><h3>Активы</h3><input id="assetSearch" type="search" placeholder="Поиск актива…" aria-label="Поиск актива" style="box-sizing:border-box;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);color:var(--tx)"><div id="al" style="display:contents"></div></aside>
   <section class="center">
     <div class="card chartbox" id="cb">
       <div class="ct">
         <div class="seg" id="ty"><button data-c="candle">Свечи</button><button data-c="ha">Heikin Ashi</button><button data-c="bar">Бары</button><button data-c="line">Линия</button><button data-c="area">Область</button></div>
-        <div class="seg" id="tf"><button data-f="60">1м</button><button data-f="300">5м</button><button data-f="900">15м</button><button data-f="3600">1ч</button></div>
+        <div class="seg" id="tf" aria-label="Таймфрейм"><button data-f="60">1м</button><button data-f="300">5м</button><button data-f="900">15м</button><button data-f="1800">30м</button><button data-f="3600">1ч</button><button data-f="14400">4ч</button><button data-f="86400">1д</button></div>
         <div class="seg" id="ind"><button data-i="sma">SMA</button><button data-i="ema">EMA</button><button data-i="bb">Bollinger</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button></div>
         <div class="seg"><button id="zo" aria-label="Уменьшить">−</button><button id="zi" aria-label="Увеличить">+</button><button id="fs" aria-label="Во весь экран">⛶</button></div>
       </div>
@@ -551,7 +551,7 @@ let marketSocket=null,klineSocket=null,soundOn=true,audioCtx=null;
 let currentUser=null;
 let st={bal:15000,betaBalance:15000,realDemoBalance:10000,betaHist:[],realDemoHist:[],betaOpen:[],realDemoOpen:[],accountMode:'beta',open:[],hist:[],cur:0,dur:30,tab:'o',id:1,ty:'candle',tf:60,ind:{},vis:60,off:0,mx:null,my:null};
 try{const r=JSON.parse(localStorage.getItem('tradeplus_state')||localStorage.getItem('yt'));if(r){const migrated=r.currencyVersion===2?1:DEMO_RUB_RATE;st.accountMode=r.accountMode==='real'?'real':'beta';st.betaBalance=Math.max(0,Number(r.betaBalance??r.bal??15000)*migrated);st.realDemoBalance=Math.max(0,Number(r.realDemoBalance??10000));st.betaHist=Array.isArray(r.betaHist)?r.betaHist:(r.hist||[]).map(t=>({...t,x:(t.x||0)*migrated,r:(t.r||0)*migrated}));st.realDemoHist=Array.isArray(r.realDemoHist)?r.realDemoHist:[];st.betaOpen=Array.isArray(r.betaOpen)?r.betaOpen:(Array.isArray(r.open)?r.open:[]);st.realDemoOpen=Array.isArray(r.realDemoOpen)?r.realDemoOpen:[];st.bal=st.accountMode==='real'?st.realDemoBalance:st.betaBalance;st.hist=st.accountMode==='real'?st.realDemoHist:st.betaHist;st.open=st.accountMode==='real'?st.realDemoOpen:st.betaOpen;st.id=Number(r.id)||1;['ty','tf','ind','cur','dur','wheelLast','inventory','activeBuff','dailyClaim','dailyStreak'].forEach(k=>{if(r[k]!=null)st[k]=r[k]})}}catch(e){}
-if(!A[st.cur])st.cur=0;if(![60,300,900,3600].includes(+st.tf))st.tf=60;
+if(!A[st.cur])st.cur=0;if(![60,300,900,1800,3600,14400,86400].includes(+st.tf))st.tf=60;
 const syncActiveAccount=()=>{if(st.accountMode==='real'){st.realDemoBalance=Number(st.bal)||0;st.realDemoHist=st.hist;st.realDemoOpen=st.open}else{st.betaBalance=Number(st.bal)||0;st.betaHist=st.hist;st.betaOpen=st.open}};
 const serializePlayerState=()=>{syncActiveAccount();return {currencyVersion:2,accountMode:st.accountMode,betaBalance:st.betaBalance,realDemoBalance:st.realDemoBalance,betaHist:st.betaHist.slice(0,100),realDemoHist:st.realDemoHist.slice(0,100),betaOpen:st.betaOpen,realDemoOpen:st.realDemoOpen,bal:st.bal,hist:st.hist.slice(0,100),open:st.open,id:st.id,ty:st.ty,tf:st.tf,ind:st.ind,cur:st.cur,dur:st.dur,wheelLast:st.wheelLast||0,inventory:st.inventory||[],activeBuff:st.activeBuff||null,dailyClaim:st.dailyClaim||0,dailyStreak:st.dailyStreak||0}};
 const save=()=>{try{if(typeof currentUser==='undefined'||!currentUser){localStorage.setItem('tradeplus_state',JSON.stringify(serializePlayerState()))}else if(typeof queueCloudSave==='function'){queueCloudSave()}}catch(e){console.warn('Player save failed',e)}};save();
@@ -566,10 +566,11 @@ function beep(kind='tap'){if(!soundOn)return;try{const AC=window.AudioContext||w
 // Ненавязчивый интерфейсный отклик: только после первого взаимодействия пользователя.
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&b.id!=='sound'&&b.id!=='wheelSpin'&&b.id!=='bu'&&b.id!=='bd'&&b.id!=='adminCredit')beep('tap')},true);
 function feedState(mode,msg){const e=$('feed');e.className='feed '+mode;e.textContent=msg}
+function marketInterval(){return ({1800:'30m',3600:'1h',14400:'4h',86400:'1d'})[+st.tf]||'1m'}
 async function loadMarket(i){
-  const a=A[i];
+  const a=A[i],interval=marketInterval();
   try{
-    const res=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+a.symbol+'&interval=1m&limit=500',{cache:'no-store'});
+    const res=await fetch('https://data-api.binance.vision/api/v3/klines?symbol='+a.symbol+'&interval='+interval+'&limit=500',{cache:'no-store'});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const rows=await res.json();
     a.realCandles=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
@@ -583,11 +584,11 @@ function connectMarket(){
   const a=cur();if(!a.loaded){feedState('wait','Загрузка котировок…');return}
   try{
     marketSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@trade');
-    marketSocket.onopen=()=>feedState('live','● LIVE · Binance');
+    marketSocket.onopen=()=>feedState('live','● LIVE · Binance · '+new Date().toLocaleTimeString('ru-RU'));
     marketSocket.onmessage=e=>{const d=JSON.parse(e.data),p=+d.p,now=Date.now();a.lastPrice=p;a.lastUpdate=now;const sec=Math.floor(now/1000)*1000,lastPoint=a.t[a.t.length-1];if(lastPoint&&lastPoint.t===sec)lastPoint.p=p;else a.t.push({t:sec,p});if(a.t.length>3000)a.t.splice(0,a.t.length-2500);info();draw()};
     marketSocket.onerror=()=>feedState('off','Проблема соединения');
     marketSocket.onclose=()=>{if(st.cur===A.indexOf(a))feedState('wait','Переподключение…')};
-    klineSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@kline_1m');
+    klineSocket=new WebSocket('wss://stream.binance.com:9443/ws/'+a.symbol.toLowerCase()+'@kline_'+marketInterval());
     klineSocket.onmessage=e=>{const k=JSON.parse(e.data).k,c={t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c},arr=a.realCandles,lastC=arr[arr.length-1];if(lastC&&lastC.t===c.t)arr[arr.length-1]=c;else arr.push(c);if(arr.length>1000)arr.splice(0,200);draw()};
   }catch(err){feedState('off','Поток недоступен')}
 }
@@ -602,7 +603,7 @@ const ema=(v,n)=>{let e;const k=2/(n+1);return v.map((x,i)=>e=i?x*k+e*(1-k):x)};
 const sd=(v,m,n)=>v.map((_,i)=>i<n-1?null:Math.sqrt(v.slice(i-n+1,i+1).reduce((s,x)=>s+(x-m[i])**2,0)/n));
 
 /* рендер интерфейса */
-function renderAssets(){$('al').innerHTML=A.map((a,i)=>`<button class="as ${i==st.cur?'on':''}" data-i="${i}"><span><b>${assetName(a)}</b><i id="pr${i}">${a.loaded?rubPrice(last(a),a.d):'Загрузка…'}</i></span><em>${a.pay}%</em></button>`).join('')}
+function renderAssets(){const q=($('assetSearch')?.value||'').trim().toLowerCase();$('al').innerHTML=A.map((a,i)=>({a,i})).filter(x=>!q||assetName(x.a).toLowerCase().includes(q)||x.a.symbol.toLowerCase().includes(q)).map(({a,i})=>`<button class="as ${i==st.cur?'on':''}" data-i="${i}"><span><b>${assetName(a)}</b><i id="pr${i}">${a.loaded?rubPrice(last(a),a.d):'Загрузка…'}</i></span><em>${a.pay}%</em></button>`).join('')||'<div class="empty">Актив не найден</div>'}
 function info(){
   const a=cur(),x=amt(),p=last(a);
   if(st.accountMode==='real')st.realDemoBalance=Number(st.bal)||0;else st.betaBalance=Number(st.bal)||0;$('an').textContent=assetName(a);$('ap').textContent=rubPrice(p,a.d);$('bal').textContent=money(st.bal);if($('betaBal'))$('betaBal').textContent=money(st.betaBalance);if($('realBal'))$('realBal').textContent=money(st.realDemoBalance);if($('terminalAsset'))$('terminalAsset').textContent=assetName(a);if($('terminalPrice'))$('terminalPrice').textContent=a.loaded?rubPrice(p,a.d):'Загрузка…';
@@ -751,7 +752,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87)},{p
 cv.addEventListener('dblclick',()=>{st.off=0;draw()});
 const bind=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){fn(b);sync();save();draw()}});
 bind('ty',b=>st.ty=b.dataset.c);
-bind('tf',b=>{st.tf=+b.dataset.f;st.off=0});
+bind('tf',b=>{const previous=st.tf;st.tf=+b.dataset.f;st.off=0;if(marketInterval()!==({1800:'30m',3600:'1h',14400:'4h',86400:'1d'})[previous]&&st.tf>=1800)loadMarket(st.cur);else if(previous>=1800&&st.tf<1800)loadMarket(st.cur);else if(st.tf>=1800)loadMarket(st.cur)});
 bind('ind',b=>st.ind[b.dataset.i]=!st.ind[b.dataset.i]);
 bind('du',b=>{st.dur=+b.dataset.s;info()});
 $('zi').onclick=()=>zoom(.8);$('zo').onclick=()=>zoom(1.25);
@@ -759,6 +760,7 @@ const fs=()=>{$('cb').classList.toggle('full');draw()};
 $('fs').onclick=fs;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cb').classList.contains('full'))fs()});
 $('al').onclick=e=>{const b=e.target.closest('.as');if(!b)return;st.cur=+b.dataset.i;st.off=0;renderAssets();connectMarket();info();save();draw()};
+$('assetSearch')?.addEventListener('input',renderAssets);
 document.querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('am').value=b.dataset.a==='max'?Math.max(1,Math.floor(st.bal)):b.dataset.a;info()};
 $('am').oninput=info;
 $('m').onclick=()=>{$('am').value=Math.max(1,amt()-50);info()};
