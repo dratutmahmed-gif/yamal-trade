@@ -1,0 +1,18 @@
+TRADE+ QR + ADMIN QUEUE HOTFIX — LOCAL QA
+
+Changes:
+- Kept the exact QR artwork already embedded in wallet.html; square responsive display up to 340px, object-fit:contain.
+- Added standalone assets/ozon-test-qr.webp copy.
+- Admin queue polling starts immediately after staff auth, then every 15 seconds.
+- Added SQL repair for typed user-search RPC and typed admin request-list RPC.
+- Admin page error now points to the new migration.
+- Existing approve/reject controls remain wired to tradeplus_admin_decide_request.
+
+Local checks:
+- npm run build: passed.
+- QR WebP decode: passed; 600x600.
+- Source QR and dist QR SHA256: checked.
+- SQL migration was NOT executed against remote Supabase.
+- Browser test with two live Supabase accounts and Vercel deployment were NOT performed.
+
+Demo-only: approval adds virtual demo credits only; no real payments or payouts.
